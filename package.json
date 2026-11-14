@@ -30,7 +30,8 @@
       "SITE-PARITY.md",
       "CUSTOMIZATION.md",
       "CODEX.md",
-      "SHOWCASE.md"
+      "SHOWCASE.md",
+      "FEATURES.md"
     ],
     "asarUnpack": [
       "node_modules/@openai/codex-win32-x64/**/*",

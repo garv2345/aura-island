@@ -5,7 +5,7 @@ function fixture(){
   const nodes=new Map(),handlers={},timers=new Map();let next=0;
   const node=id=>{if(!nodes.has(id))nodes.set(id,{dataset:{},textContent:'',classList:{toggle(){}},set innerHTML(value){this.html=value;this.button={};},get innerHTML(){return this.html;}});return nodes.get(id);};
   const context=vm.createContext({state:{settings:{openOnHover:true},activities:[],approvals:[]},hover:false,approvalHoverLock:false,approvalMarkup:'',leaveTimer:null,settingsMode:false,isOpen:false,current:'home',busy:false,chatOutcome:'',lastMoodEvent:'',expansions:0,
-    document:{querySelector:node},$:node,esc:String,currentActivity:()=>null,compactWidth:()=>408,motion:{set(){}},AuraBuddy:{active:()=>false},AuraRobo:{wake(){},setActivity(){}},AuraCustomizationClient:{appearance(){}},reportInteraction(){},expand(){context.expansions++;},
+    document:{querySelector:node},$:node,esc:String,AuraSessions:require('../src/sessions.js'),currentActivity:()=>null,compactWidth:()=>408,motion:{set(){}},AuraBuddy:{active:()=>false},AuraRobo:{wake(){},setActivity(){}},AuraCustomizationClient:{appearance(){}},reportInteraction(){},expand(){context.expansions++;},
     island:{addEventListener:(name,handler)=>handlers[name]=handler},setTimeout:handler=>{timers.set(++next,handler);return next;},clearTimeout:id=>timers.delete(id)});
   vm.runInContext(source.slice(source.indexOf('function updateBar('),source.indexOf('\nfunction render()')),context);
   vm.runInContext(source.split('\n').filter(line=>line.startsWith("island.addEventListener('mouseenter'")||line.startsWith("island.addEventListener('mouseleave'")).join('\n'),context);
@@ -25,4 +25,10 @@ test('a permission arriving during the hover delay cancels expansion',()=>{
 test('ordinary hover still opens and click-only mode does not',()=>{
   const f=fixture();f.handlers.mouseenter();f.flush();assert.equal(f.context.expansions,1);
   f.handlers.mouseleave();f.context.state.settings.openOnHover=false;f.handlers.mouseenter();f.flush();assert.equal(f.context.expansions,1);
+});
+test('a completed chat cannot freeze the outer face while an external agent works',()=>{
+  const f=fixture(),moods=[];f.context.AuraRobo.setActivity=value=>moods.push(value);f.context.chatOutcome='done';
+  f.context.state.activities=[{id:'external-codex',status:'working'}];f.update();assert.equal(moods.at(-1),'working');
+  f.context.state.activities[0].status='waiting';f.update();assert.equal(moods.at(-1),'waiting');
+  f.context.state.activities[0].status='done';f.update();assert.equal(moods.at(-1),'done');
 });

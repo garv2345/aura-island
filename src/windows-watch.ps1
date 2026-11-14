@@ -1,4 +1,4 @@
-param([int]$OwnerId,[int]$WatchWindows=0,[int]$ReadMedia=0,[int]$ReadSystem=0,[switch]$Once)
+param([int]$OwnerId,[int]$WatchWindows=0,[int]$ReadMedia=0,[int]$ReadSystem=0,[int]$ReadBluetoothBattery=0,[switch]$Once)
 $ErrorActionPreference='Stop'
 [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
 Add-Type -AssemblyName System.Windows.Forms
@@ -28,6 +28,7 @@ if($ReadMedia -eq 1 -or $ReadSystem -eq 1){
     if($ReadSystem -eq 1){$radioType=[Windows.Devices.Radios.Radio,Windows.System.Devices,ContentType=WindowsRuntime]}
   }catch{$mediaError=$_.Exception.Message.Substring(0,[Math]::Min(160,$_.Exception.Message.Length))}
 }
+$batteryDevices=@();$batteryTasks=@();$batteryAvailable=$false
 $previous='';$count=0;$albumKey='';$albumColor=$null;$props=$null;$source=''
 do{
   if(-not $Once){try{$owner=[Diagnostics.Process]::GetProcessById($OwnerId);if($owner.HasExited){break}}catch{break}}
@@ -43,12 +44,42 @@ do{
       $report.front=@{title=$text.ToString();process=$name;hwnd=$hwnd.ToInt64();fullscreen=$full;screen=@{x=$monitor.X;y=$monitor.Y;width=$monitor.Width;height=$monitor.Height}}
     }
   }
+  if($ReadBluetoothBattery -eq 1){
+    if($batteryTasks.Count -eq 0 -and $count%240 -eq 0){
+      try{
+        $deviceInfo=[Windows.Devices.Enumeration.DeviceInformation,Windows.Devices.Enumeration,ContentType=WindowsRuntime]
+        $collection=[Windows.Devices.Enumeration.DeviceInformationCollection,Windows.Devices.Enumeration,ContentType=WindowsRuntime]
+        $classic=[Windows.Devices.Bluetooth.BluetoothDevice,Windows.Devices.Bluetooth,ContentType=WindowsRuntime]
+        $ble=[Windows.Devices.Bluetooth.BluetoothLEDevice,Windows.Devices.Bluetooth,ContentType=WindowsRuntime]
+        $connected=[Windows.Devices.Bluetooth.BluetoothConnectionStatus,Windows.Devices.Bluetooth,ContentType=WindowsRuntime]::Connected
+        $batteryTasks=@()
+        foreach($selector in @($classic::GetDeviceSelectorFromConnectionStatus($connected),$ble::GetDeviceSelectorFromConnectionStatus($connected))){
+          $operation=$deviceInfo::FindAllAsync($selector,[string[]]@('System.Devices.BatteryLife'))
+          $batteryTasks+= $script:asTask.MakeGenericMethod($collection).Invoke($null,@($operation))
+        }
+      }catch{$batteryAvailable=$false;$batteryTasks=@()}
+    }
+    if($batteryTasks.Count -gt 0 -and @($batteryTasks | Where-Object {-not $_.IsCompleted}).Count -eq 0){
+      try{
+        $batteryDevices=@()
+        foreach($task in $batteryTasks){foreach($device in $task.Result){
+          $entry=$device.Properties | Where-Object {$_.Key -eq 'System.Devices.BatteryLife'} | Select-Object -First 1
+          if($null -ne $entry -and $null -ne $entry.Value){
+            $level=[int]$entry.Value
+            if($level -ge 0 -and $level -le 100){$name=[string]$device.Name;$batteryDevices+=@{name=$name.Substring(0,[Math]::Min(80,$name.Length));percent=$level}}
+          }
+        }}
+        $batteryAvailable=$true
+      }catch{$batteryDevices=@();$batteryAvailable=$false}
+      $batteryTasks=@()
+    }
+  }
   if($ReadSystem -eq 1 -and $count%4 -eq 0){
     $power=New-Object AuraNative+POWER;$ok=[AuraNative]::GetSystemPowerStatus([ref]$power)
     $percent=$null;if($ok -and $power.Percent -ne 255 -and $power.Battery -ne 128){$percent=[int]$power.Percent}
     $wifi=[bool]([Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces() | Where-Object {$_.NetworkInterfaceType -eq 'Wireless80211' -and $_.OperationalStatus -eq 'Up'})
     if($count%80 -eq 0 -and $radioType){try{$listType=[System.Collections.Generic.IReadOnlyList[Windows.Devices.Radios.Radio]];$radios=Await-WinRT ($radioType::GetRadiosAsync()) $listType;$bt=$radios | Where-Object {$_.Kind.ToString() -eq 'Bluetooth'} | Select-Object -First 1;if($bt){$radioState=$bt.State.ToString()}}catch{}}
-    $report.system=@{battery=$percent;charging=($power.AC -eq 1);wifi=$wifi;bluetooth=$radioState}
+    $report.system=@{battery=$percent;charging=($power.AC -eq 1);wifi=$wifi;bluetooth=$radioState;batteryDevices=$batteryDevices;accessoryBatteryAvailable=$batteryAvailable}
   }
   if($ReadMedia -eq 1){
     if($manager){try{

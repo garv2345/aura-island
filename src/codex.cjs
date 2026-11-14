@@ -50,6 +50,7 @@ class Codex {
   async cancelLogin(){clearTimeout(this.loginTimer);if(this.loginId&&this.child)await this.request('account/login/cancel',{loginId:this.loginId});this.loginId=null;this.armIdle();}
   async logout(){await this.start();try{await this.request('account/logout');this.account=null;}finally{this.stop();}return true;}
   async models(){await this.start();try{const r=await this.request('model/list',{limit:50});return (r.data||[]).filter(m=>!m.hidden).map(m=>({id:m.model||m.id,name:m.displayName,isDefault:m.isDefault}));}finally{this.armIdle();}}
+  async rateLimits(){await this.start();try{const account=await this.request('account/read',{refreshToken:false});if(account.account?.type!=='chatgpt')return {available:false,reason:'Sign in to Codex with ChatGPT in AI & Chat.'};const result=await this.request('account/rateLimits/read');return {available:true,...result};}finally{this.armIdle();}}
   async chat(messages,{model,image,language='en',botName='Aura'}={}){
     if(this.active)throw new Error('Codex is already answering.');
     const status=await this.status();if(!status.connected)throw new Error('Sign in to Codex in AI & Chat first.');clearTimeout(this.idle);

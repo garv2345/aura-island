@@ -9,5 +9,5 @@ api.subscribe = callback => { const listener = (_, data) => callback(data); ipcR
 
 
 api.approvalDecision=payload=>ipcRenderer.invoke('aura:approvalDecision',payload);
-for(const name of ['buddyStart','buddyEnd'])api[name]=payload=>ipcRenderer.invoke('aura:'+name,payload);
+for(const name of ['buddyStart','buddyEnd','usageRefresh'])api[name]=payload=>ipcRenderer.invoke('aura:'+name,payload);
 contextBridge.exposeInMainWorld('aura', Object.freeze(api));

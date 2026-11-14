@@ -10,6 +10,10 @@ Version 0.3 defaults to a black, screen-edge notch with glowing white eyes and a
 
 Source repository: [garv2345/aura-island](https://github.com/garv2345/aura-island). See [GITHUB.md](GITHUB.md) for saving changes, creating version tags and building draft Windows releases.
 
+## Current update
+
+Version 0.4.8 adds a grouped Aura-branded settings sidebar, live hook event diagnostics, and an outer-face state fix so an old chat result cannot override new Codex work. General now exposes the reference sound/voice settings, real five-hour usage warnings for the account signed into Aura, and native laptop/accessory battery alerts. See [FEATURES.md](FEATURES.md) for availability and limits.
+
 ## Run
 
 Version 0.4.1 keeps pending permission buttons in place: hovering does not expand the notch, and background updates preserve the compact Allow/Deny buttons. After answering, move off the notch before hovering to open it again. Click the robot to review the full request when needed.
@@ -24,7 +28,7 @@ Version 0.4.5 removes the Phone Link panel and its notification reader. While mu
 
 Lyrics and dancing are enabled once when upgrading to 0.4.3. Use the music view’s **Ambient** and **Robot dance** controls to turn effects off; Island settings also controls lyrics and word highlights. Reduced-motion and Light performance mode suppress dancing and ambient movement. Pausing stops dance movement and the background drift. LRCLIB supplies lyrics when available; tracks with only plain lyrics display them without claiming sync. Missing lyrics and track changes clear the previous track’s text. Word timing is estimated from line timestamps and may differ from the singer. LRCLIB receives the current title, artist and duration to find lyrics when lyrics are enabled.
 
-Double-click `Start-Aura.cmd` to launch the installed Aura copy, or the development copy when Aura is not installed. The local 0.4.7 installer and portable executable are in `release-0.4.7`; GitHub release builds use `release`.
+Double-click `Start-Aura.cmd` to launch the installed Aura copy, or the development copy when Aura is not installed. The local 0.4.8 installer and portable executable are in `release-0.4.8`; GitHub release builds use `release`.
 
 Windows 10/11, Node.js 22 or newer, npm and internet for the initial dependency download:
 

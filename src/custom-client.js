@@ -95,6 +95,7 @@
     if(name==='graphics-settings')return api.systemSettings('graphics');
     if(name==='test-guard')return api.guardTest();
     if(name==='guard-back'||name==='guard-anyway')return api.guardChoice(name==='guard-back'?'back':'anyway');
+    if(name==='refresh-usage'){await ctx.api.usageRefresh();return;}
     if(name==='test-sound')return sound('done',true);
     if(name==='test-voice')return api.speak({test:true,text:'Hello. I am '+p().botName+'. Your desktop companion.'});
     if(name==='stop-voice')return api.speechStop();
@@ -107,7 +108,7 @@
   function onUpdate(update){if(update.nativeState)onNative(update.nativeState);if(update.signal){sound(update.signal);appearance();}if(update.settings)refresh();if(update.guardPrompt!==undefined)refresh();}
   function chatFinished(text){if(p().speakMode==='always'||p().speakMode==='whenTalk'&&voiceUsed)ctx.api.speak({text}).catch(()=>{});voiceUsed=false;}
   function initialize(options){ctx=options;AuraCustomize.init({state:ctx.state(),esc:ctx.esc});
-    if(navigator.getBattery)navigator.getBattery().then(b=>{battery=b;const update=()=>{widgets();subscribe();if(p().batteryWarning&&!b.charging&&b.level<=.15&&!b.warned){b.warned=true;ctx.api.notify('Battery is below 15%.');}if(b.level>.2)b.warned=false;};b.addEventListener('levelchange',update);b.addEventListener('chargingchange',update);update();}).catch(()=>{});
+    if(navigator.getBattery)navigator.getBattery().then(b=>{battery=b;const update=()=>{widgets();subscribe();};b.addEventListener('levelchange',update);b.addEventListener('chargingchange',update);update();}).catch(()=>{});
     for(const side of ['Left','Right'])$('#idle'+side).onclick=()=>{const which=p()[side.toLowerCase()+'Widget'];if(['wifi','bluetooth'].includes(which))ctx.api.systemSettings(which);else ctx.expand(true);};
     document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{
       if(b.dataset.roboSection){document.querySelector('#robo-'+b.dataset.roboSection)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});document.querySelectorAll('[data-robo-section]').forEach(node=>node.setAttribute('aria-current',String(node===b)));return;}
