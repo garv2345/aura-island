@@ -10,6 +10,10 @@ Version 0.3 defaults to a black, screen-edge notch with glowing white eyes and a
 
 Source repository: [garv2345/aura-island](https://github.com/garv2345/aura-island). See [GITHUB.md](GITHUB.md) for saving changes, creating version tags and building draft Windows releases.
 
+## Native WPF prototype
+
+A separate C# / WPF / .NET 10 comparison prototype is in [native-wpf](native-wpf/README.md). Double-click **Start-Aura-Native.cmd** to open it. It implements the notch, vector robot, native media and lyrics, plus authenticated events and one-time permission controls. It does not replace the full Electron app or change its hooks/settings. See [native measurements](native-wpf/MEASUREMENTS.md).
+
 ## Current update
 
 Version 0.4.9 improves resource lifecycles and reduces redundant media DOM/IPC work while retaining the same visuals. See [PERFORMANCE.md](PERFORMANCE.md) for the stack, measurements and limits.

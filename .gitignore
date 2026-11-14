@@ -14,3 +14,10 @@ src/native/*.exe
 *.key
 auth.json
 settings.json
+
+.tools/
+native-wpf/bin/
+native-wpf/obj/
+native-wpf/publish/
+
+native-wpf/artifacts/
