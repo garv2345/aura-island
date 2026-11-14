@@ -1,6 +1,6 @@
 {
   "name": "aura-ai-island",
-  "version": "0.4.8",
+  "version": "0.4.9",
   "description": "Aura: a Windows desktop island for AI work and everyday utilities",
   "main": "src/main.cjs",
   "author": "Aura Project",
@@ -14,7 +14,8 @@
     "build:media": "node scripts/build-media.cjs",
     "prestart": "npm run build:media",
     "predist": "npm run build:media",
-    "prepack": "npm run build:media"
+    "prepack": "npm run build:media",
+    "test:memory": "electron scripts/memory-audit.cjs"
   },
   "build": {
     "appId": "edu.aura.island",
@@ -31,7 +32,8 @@
       "CUSTOMIZATION.md",
       "CODEX.md",
       "SHOWCASE.md",
-      "FEATURES.md"
+      "FEATURES.md",
+      "PERFORMANCE.md"
     ],
     "asarUnpack": [
       "node_modules/@openai/codex-win32-x64/**/*",

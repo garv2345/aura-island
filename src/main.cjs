@@ -140,7 +140,7 @@ async function refreshUsage(){
   if(usagePending)return usagePending;
   usagePending=(async()=>{try{const result=await codex.rateLimits();const window=fiveHourWindow(result);usageState={status:!result.available?'sign-in':window?'ready':'unsupported',window,message:result.reason||null};const alert=data.notifications?alerts.usage(result,data.usageWarning):null;if(alert)notify(alert.title,alert.body,'usage');}catch{usageState={status:'unavailable',window:null,message:'Usage information is unavailable. Try again later.'};}finally{usagePending=null;broadcast({usageState});}return usageState;})();return usagePending;
 }
-function scheduleUsage(){clearTimeout(usageTimer);if(smoke||!data.usageWarning)return;usageTimer=setTimeout(async()=>{await refreshUsage();scheduleUsage();},300000);usageTimer.unref?.();}
+function scheduleUsage(){clearTimeout(usageTimer);if(smoke||!data.usageWarning)return;usageTimer=setTimeout(async()=>{if(fs.existsSync(path.join(codex.home,'auth.json')))await refreshUsage();scheduleUsage();},300000);usageTimer.unref?.();}
 handle('usageRefresh',()=>refreshUsage());
 handle('notify', p => { notify('Aura Island', String(p)); return true; });
 handle('focus', p => { clearTimeout(focusTimer);if (p?.stop) focus = null; else {data.progress.focused=true;persist(); focus = { until: Date.now() + clamp(p?.minutes, 1, 180) * 60000, minutes: clamp(p?.minutes, 1, 180) };focusTimer=setTimeout(()=>{focus=null;notify('Focus complete','Time for a well-earned break.','focus');broadcast({signal:'done'});},focus.until-Date.now());} broadcast(); return focus; });
@@ -183,7 +183,7 @@ handle('guardTest',()=>{showGuard('Demo distraction',{demo:true});return true;})
 handle('guardChoice',async choice=>{if(!guardPrompt)return false;if(choice==='anyway'&&Date.now()<guardPrompt.until)throw new Error('Take a breath first.');const target=guardPrompt;guardPrompt=null;if(choice==='anyway'){if(!target.demo){guardCooldownUntil=Date.now()+data.guardCooldown*60000;data.guardStats.anyway++;}if(target.app)await launchCustom(target.app);if(target.hwnd)await windowCommand(target.hwnd,'restore');}else if(!target.demo)data.guardStats.back++;persist();broadcast({guardPrompt:null,settings:publicData(),navigate:'guard'});return true;});
 function onNative(update){
   if(update.system&&data.notifications)for(const alert of alerts.batteries(update.system,data))notify(alert.title,alert.body,'battery');
-  const {front,...visible}=update;if(Object.keys(visible).length){Object.assign(nativeState,visible);broadcast({nativeState});}
+  const {front,...visible}=update;if(Object.keys(visible).length){Object.assign(nativeState,visible);broadcast({nativeState:visible});}
   if(!front)return;
   if(data.guardEnabled&&!guardPrompt&&Date.now()>guardCooldownUntil){const name=guardMatch(front.process+' '+front.title);if(name)showGuard(name,{hwnd:front.hwnd});}
   if(data.gameMode){let same=true;try{const point=screen.screenToDipPoint({x:front.screen.x+front.screen.width/2,y:front.screen.y+front.screen.height/2});same=screen.getDisplayNearestPoint(point).id===display().id;}catch{}

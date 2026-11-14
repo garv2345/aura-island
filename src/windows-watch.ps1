@@ -29,14 +29,15 @@ if($ReadMedia -eq 1 -or $ReadSystem -eq 1){
   }catch{$mediaError=$_.Exception.Message.Substring(0,[Math]::Min(160,$_.Exception.Message.Length))}
 }
 $batteryDevices=@();$batteryTasks=@();$batteryAvailable=$false
+$owner=$null;if(-not $Once){try{$owner=[Diagnostics.Process]::GetProcessById($OwnerId)}catch{exit}}
 $previous='';$count=0;$albumKey='';$albumColor=$null;$props=$null;$source=''
 do{
-  if(-not $Once){try{$owner=[Diagnostics.Process]::GetProcessById($OwnerId);if($owner.HasExited){break}}catch{break}}
+  if(-not $Once){try{if($owner.HasExited){break}}catch{break}}
   $report=@{}
   if($WatchWindows -eq 1 -and $count%4 -eq 0){
     $hwnd=[AuraNative]::GetForegroundWindow();$windowPid=[uint32]0;[void][AuraNative]::GetWindowThreadProcessId($hwnd,[ref]$windowPid)
     if($windowPid -ne $OwnerId -and $windowPid -ne 0){
-      $name='';try{$name=[Diagnostics.Process]::GetProcessById($windowPid).ProcessName}catch{}
+      $name='';$frontProcess=$null;try{$frontProcess=[Diagnostics.Process]::GetProcessById($windowPid);$name=$frontProcess.ProcessName}catch{}finally{if($frontProcess){$frontProcess.Dispose()}}
       $text=New-Object Text.StringBuilder 512;[void][AuraNative]::GetWindowText($hwnd,$text,512)
       $rect=New-Object AuraNative+RECT;[void][AuraNative]::GetWindowRect($hwnd,[ref]$rect);$monitor=[Windows.Forms.Screen]::FromHandle($hwnd).Bounds
       $full=$rect.Left -le ($monitor.Left+2) -and $rect.Top -le ($monitor.Top+2) -and $rect.Right -ge ($monitor.Right-2) -and $rect.Bottom -ge ($monitor.Bottom-2)
@@ -109,3 +110,4 @@ do{
   if($json -ne $previous){[Console]::Out.WriteLine($json);[Console]::Out.Flush();$previous=$json}
   $count++;if(-not $Once){Start-Sleep -Milliseconds 250}
 }while(-not $Once)
+if($owner){$owner.Dispose()}

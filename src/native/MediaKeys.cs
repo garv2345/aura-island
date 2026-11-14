@@ -11,7 +11,7 @@ internal static class MediaKeys {
     int owner;
     if(args.Length != 1 || !int.TryParse(args[0], out owner)) return 2;
     using(var guard=new Timer(delegate(object unused) {
-      try { if(Process.GetProcessById(owner).HasExited) Environment.Exit(0); }
+      try { using(var process=Process.GetProcessById(owner)) { if(process.HasExited) Environment.Exit(0); } }
       catch { Environment.Exit(0); }
     }, null, 1000, 1000)) {
       Console.WriteLine("{\"ready\":true}"); Console.Out.Flush();

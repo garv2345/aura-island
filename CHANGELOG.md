@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.9
+
+- Release lyric DOM rows and ResizeObservers on navigation, collapse and hide.
+- Update media icons only when their content changes; timeline updates skip unrelated robot/navigation work.
+- Native events send changed sections instead of the entire cached native state.
+- Skip automatic Codex quota startup without an Aura account credential file; manual refresh/sign-in still work.
+- Dispose Windows process handles in native monitoring helpers.
+- Preserve ambient light, lyric highlighting, robot dance, animations and media command speed.
+- Add an isolated memory lifecycle audit with no screenshots or external accounts.
+
 ## 0.4.8
 
 - Outer face follows current external agent state instead of a stale Aura chat outcome.
