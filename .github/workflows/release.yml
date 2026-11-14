@@ -1,0 +1,39 @@
+name: Build Windows release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Match tag to package version
+        run: node -e "const p=require('./package.json');if(process.env.GITHUB_REF_NAME!=='v'+p.version)throw Error('Tag must match package.json version');"
+      - run: npm.cmd ci
+      - run: npm.cmd run check
+      - run: npm.cmd test
+      - run: npm.cmd run dist
+      - name: Checksums and draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $assets = @(Get-ChildItem -LiteralPath release -Filter *.exe | Select-Object -ExpandProperty FullName)
+          if ($assets.Count -ne 2) { throw 'Expected the installer and portable executable.' }
+          $assets | ForEach-Object {
+            $hash = Get-FileHash -LiteralPath $_ -Algorithm SHA256
+            "$($hash.Hash)  $([IO.Path]::GetFileName($_))"
+          } | Set-Content -LiteralPath release/SHA256SUMS.txt
+          $assets += (Resolve-Path release/SHA256SUMS.txt).Path
+          $version = node -p "require('./package.json').version"
+          gh release create $env:GITHUB_REF_NAME @assets --draft --verify-tag --generate-notes --title "Aura Island $version"
+          if ($LASTEXITCODE -ne 0) { throw 'GitHub release creation failed.' }

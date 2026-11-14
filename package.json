@@ -1,0 +1,66 @@
+{
+  "name": "aura-ai-island",
+  "version": "0.4.7",
+  "description": "Aura: a Windows desktop island for AI work and everyday utilities",
+  "main": "src/main.cjs",
+  "author": "Aura Project",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "check": "node scripts/check.cjs",
+    "test": "node --test test/*.test.cjs",
+    "dist": "electron-builder --win nsis portable --x64",
+    "pack": "electron-builder --dir --win --x64",
+    "build:media": "node scripts/build-media.cjs",
+    "prestart": "npm run build:media",
+    "predist": "npm run build:media",
+    "prepack": "npm run build:media"
+  },
+  "build": {
+    "appId": "edu.aura.island",
+    "productName": "Aura Island",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "README.md",
+      "LICENSE",
+      "SITE-PARITY.md",
+      "CUSTOMIZATION.md",
+      "CODEX.md",
+      "SHOWCASE.md"
+    ],
+    "asarUnpack": [
+      "node_modules/@openai/codex-win32-x64/**/*",
+      "src/windows-watch.ps1",
+      "src/native/AuraMediaKeys.exe"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signExecutable": false,
+      "icon": "src/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "portable": {
+      "artifactName": "Aura-Island-${version}-portable.exe"
+    },
+    "compression": "store"
+  },
+  "devDependencies": {
+    "electron": "^45.3.1",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "@openai/codex": "^0.167.2"
+  }
+}

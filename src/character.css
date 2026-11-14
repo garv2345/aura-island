@@ -1,0 +1,21 @@
+/* Vector-only character. No videos, image sequences, filters or permanent GPU layers. */
+.robo-character{display:block;width:53px;height:48px;color:#d6f5cb;flex:none}
+.robo-character svg{display:block;width:100%;height:100%;overflow:visible}
+.robo-head{fill:#eff2e9;stroke:#fff;stroke-width:1}
+.robo-ear{fill:#c2cbbd}.antenna{stroke:#e1e7d9;stroke-width:5;stroke-linecap:round}.antenna-tip{fill:#eff5df}
+.robo-visor{fill:#101c1d;stroke:#b9c8b5;stroke-width:2}.robo-shine{stroke:#fff;stroke-width:3;stroke-linecap:round;fill:none;opacity:.65}
+.robo-eyes{fill:currentColor;transform-origin:100px 93px}.robo-shell{transform-origin:100px 100px}
+.robo-character[data-mood=love]{color:#ff8297}.robo-character[data-mood=error]{color:#ffb095}.robo-character[data-mood=thinking]{color:#f0da99}
+.robo-zzz{display:none;fill:#d0dba5;font:italic 22px 'Segoe UI',sans-serif}.robo-character[data-mood=sleepy] .robo-zzz{display:block}
+.robo-character[data-mood=sleepy] .antenna-tip{fill:#aab99e}.robo-character[data-mood=wink] .robo-shell{transform:rotate(-5deg)}
+#brand{width:61px;height:54px;padding:0;display:grid;place-items:center}
+.busy .liveDot{animation:pulse 1s 3}
+#island{transition:none;box-shadow:0 8px 22px #0005,inset 0 1px 0 #ffffff08}
+#island.open{width:auto}
+#workspace{transition:none;opacity:0}
+.open #workspace{height:auto;opacity:1}
+#compactText strong{font-size:13px}#statusText{font-size:10px}
+.robo-stage{height:186px;border:1px solid var(--border);border-radius:18px;display:flex;align-items:center;justify-content:center;gap:28px;background:radial-gradient(ellipse at 40% 80%,#aeb99b10,transparent 70%),#101615}
+.robo-stage .robo-character{width:190px;height:155px}.mood-name{font-size:24px;font-weight:400;letter-spacing:-.5px}.mood-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}.mood-grid button{border:1px solid var(--border);padding:10px 8px;border-radius:10px;color:#a8b3ac;font-size:11px;background:#ffffff03}.mood-grid button:hover,.mood-grid button.selected{background:rgba(var(--accent-rgb),.1);color:var(--accent);border-color:rgba(var(--accent-rgb),.35)}
+.page-enter{animation:page-enter .22s ease-out}@keyframes page-enter{from{opacity:.3;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

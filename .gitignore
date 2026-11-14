@@ -1,0 +1,16 @@
+node_modules/
+release/
+release-*/
+*.log
+.env
+test-output/
+
+src/native/*.exe
+
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.key
+auth.json
+settings.json

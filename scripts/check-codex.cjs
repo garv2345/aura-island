@@ -1,0 +1,3 @@
+const {Codex}=require('../src/codex.cjs');const path=require('node:path');
+const runtime=new Codex({home:path.resolve('test-output','codex-probe')});
+(async()=>{try{const status=await runtime.status();const models=await runtime.models();const thread=await runtime.request('thread/start',{cwd:path.join(runtime.home,'chat'),sandbox:'read-only',approvalPolicy:'never',ephemeral:true,developerInstructions:'Answer supplied text only; do not use tools.'});console.log(JSON.stringify({runtimeStarted:true,connected:status.connected,modelCatalogEntries:models.length,readOnlyThreadCreated:!!thread.thread?.id}));}catch(e){console.error(e.message);process.exitCode=1;}finally{runtime.stop();}})();

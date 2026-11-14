@@ -1,0 +1,11 @@
+.aura-icon{width:20px;height:20px;display:inline-block;vertical-align:middle;flex:none;overflow:visible}
+#islandActions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:42px;height:39px;padding:2px;font-size:9px;color:#a5a6ae}
+#islandActions button .aura-icon{width:17px;height:17px}#islandActions button[aria-current=page]{color:#fff;background:#ffffff0d}
+body:not(.settings-window) .open #fold{display:grid;place-items:center}#fold .aura-icon{width:19px;height:19px}
+#nav button:not([data-open-custom]){display:flex;align-items:center;gap:10px}#nav .aura-icon{width:17px;height:17px}
+.hub-icon .aura-icon{width:21px;height:21px}.hub-icon.spotify{color:#1ed760;background:#132d20}
+.launch>.aura-icon{width:25px;height:25px;display:block;margin:0 auto 9px;color:#c8c9d0}
+.media-control{display:inline-grid;place-items:center}.media-control .aura-icon{width:21px;height:21px}.media-control.big .aura-icon{width:26px;height:26px}
+.album .aura-icon{width:60px;height:60px}.album.spotify{background:#122b1e!important;color:#1ed760}
+.music-source{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px;color:#92969e;font-size:10px}.music-source .aura-icon{width:15px;height:15px}
+.media-volume-button{display:inline-flex;align-items:center;gap:6px}.media-volume-button .aura-icon{width:15px;height:15px}

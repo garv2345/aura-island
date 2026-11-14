@@ -1,0 +1,3 @@
+// No playback or volume changes: ping measures the identical IPC path without sending a key.
+const {performance}=require('node:perf_hooks'),{MediaKeys}=require('../src/media-keys.cjs');
+(async()=>{const keys=new MediaKeys();try{const start=performance.now();await keys.start();const startupMs=performance.now()-start;const samples=[];for(let i=0;i<50;i++){const before=performance.now();await keys.send('ping');samples.push(performance.now()-before);}samples.sort((a,b)=>a-b);console.log(JSON.stringify({startupMs:Math.round(startupMs),warmMedianMs:Number(samples[25].toFixed(2)),warmP95Ms:Number(samples[47].toFixed(2)),requests:50}));}finally{keys.close();}})().catch(error=>{console.error(error.message);process.exitCode=1;});

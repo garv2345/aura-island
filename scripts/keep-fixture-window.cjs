@@ -1,0 +1,1 @@
+const fs=require('fs');const f='scripts/window-fixture.cjs';let s=fs.readFileSync(f,'utf8');s=s.replace("const dir=process.argv[2];", "const dir=process.argv[2];let fixtureWin;");s=s.replace('const win=new BrowserWindow(', 'const win=fixtureWin=new BrowserWindow(');s=s.replace('win.setAlwaysOnTop(true);','win.setAlwaysOnTop(true);win.show();win.focus();');fs.writeFileSync(f,s);

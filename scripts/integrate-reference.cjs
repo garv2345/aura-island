@@ -1,0 +1,12 @@
+const fs=require('fs');let f='src/main.cjs',s=fs.readFileSync(f,'utf8');s=s.replace('activities, focus, clips, clipboardError, files:','activities, approvals:approvals.list(),focus, clips, clipboardError, files:');s=s.replace("if (req.method !== 'POST' || req.url !== '/event')", "if (req.method !== 'POST' || !['/event','/approval'].includes(req.url))");s=s.replace("req.on('end', () => { try { const event = normalizeEvent(JSON.parse(Buffer.concat(chunks).toString())); if (event.status === 'waiting') event.detail += '\\nApproval must be completed in the agent terminal. Aura currently displays status only.'; push(event); json(200, { ok: true, id: event.id }); } catch (err) { json(400, { error: err.message }); } });",`req.on('end', () => { try {
+      const event=normalizeEvent(JSON.parse(Buffer.concat(chunks).toString()));
+      if(req.url==='/approval'){
+        if(event.status!=='waiting'||event.hook!=='PermissionRequest')return json(400,{error:'Expected a permission request.'});
+        const request=approvals.begin(event,result=>{if(!res.destroyed)json(200,result);});res.on('close',request.cancel);push(event);win.showInactive();return;
+      }
+      if(event.status==='waiting'&&event.hook==='PermissionRequest')event.detail+='\\nAnswer in the agent, or update Aura’s adapter for in-island decisions.';
+      push(event);json(200,{ok:true,id:event.id});
+    }catch(err){json(400,{error:err.message});} });`);
+s=s.replace("JSON.stringify({endpoint:`http://127.0.0.1:${server.address().port}/event`,token})", "JSON.stringify({endpoint:`http://127.0.0.1:${server.address().port}/event`,token,approvals:true})");s=s.replace("app.on('will-quit', () => { native.stop();", "app.on('will-quit', () => { approvals.close();native.stop();");fs.writeFileSync(f,s);
+f='src/preload.cjs';s=fs.readFileSync(f,'utf8');s+="\napi.approvalDecision=payload=>ipcRenderer.invoke('aura:approvalDecision',payload);\n";s=s.replace("contextBridge.exposeInMainWorld('aura', Object.freeze(api));",'');s+="contextBridge.exposeInMainWorld('aura', Object.freeze(api));\n";fs.writeFileSync(f,s);
+f='src/index.html';s=fs.readFileSync(f,'utf8');s=s.replace('<link rel="stylesheet" href="icons.css">','<link rel="stylesheet" href="icons.css"><link rel="stylesheet" href="reference-layout.css">');s=s.replace('<script src="preferences.js">','<script src="sessions.js"></script><script src="preferences.js">');s=s.replace('<div id="compactText">','<div id="approvalStrip" class="approval-strip"></div><div id="compactText">');fs.writeFileSync(f,s);

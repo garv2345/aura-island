@@ -1,0 +1,3 @@
+const {test}=require('node:test'),assert=require('node:assert/strict');const {parseLrc,Lyrics}=require('../src/lyrics.cjs');
+test('LRC parsing supports repeated time tags and sorted bounded lines',()=>{assert.deepEqual(parseLrc('[00:12.50][00:04.00]Hello\n[00:20]Later').map(l=>l.at),[4,12.5,20]);assert.equal(parseLrc('plain words').length,0);});
+test('lyrics requests deduplicate concurrent callers and respect retry-after',async()=>{let requests=0;const service=new Lyrics(async()=>{requests++;return {status:429,headers:{get:()=> '20'},ok:false};});await Promise.all([service.get({artist:'A',title:'B'}),service.get({artist:'A',title:'B'})]);assert.equal(requests,1);await service.get({artist:'A',title:'C'});assert.equal(requests,1);});

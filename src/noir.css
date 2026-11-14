@@ -1,0 +1,52 @@
+/* Black edge-to-edge surface and a white eye character, inspired by the references. */
+:root{--accent:#fff;--accent-rgb:255,255,255;--muted:#919197;--surface:#101012;--border:#ffffff0b}
+body{font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif}
+body[data-theme=noir] #island{background:#000;border-color:#000;box-shadow:none}
+#island:not(.open) #bar{height:48px;justify-content:center;padding:0 12px;gap:10px}
+#island:not(.open) #brand{height:46px;width:70px}
+#island:not(.open):not([data-active=true]) #compactText,#island:not(.open) #compactRight{display:none}
+#island:not(.open)[data-active=true] #compactText{display:flex}
+#island:not(.open)[data-active=true] #compactText strong{display:none}
+#island:not(.open)[data-active=true] #statusText{color:#ccc;font-size:11px;max-width:218px}
+body[data-attached=true] #island:not(.open){border-top:0;border-top-left-radius:0!important;border-top-right-radius:0!important}
+body[data-bot=eyes] .robo-head,body[data-bot=eyes] .robo-visor,body[data-bot=eyes] .robo-shine,body[data-bot=eyes] .robo-ear,body[data-bot=eyes] .antenna,body[data-bot=eyes] .antenna-tip{display:none}
+body[data-bot=eyes] .robo-character{color:#fff;width:58px;height:38px}
+body[data-bot=eyes] .robo-eyes{filter:drop-shadow(0 0 3px #ffffff70)}
+body[data-bot=eyes] .robo-character[data-mood=love],body[data-bot=eyes] .robo-character[data-mood=error],body[data-bot=eyes] .robo-character[data-mood=thinking]{color:#fff}
+body[data-bot=eyes] .robo-zzz{display:none}
+body[data-bot=eyes] .robo-stage .robo-character{width:190px;height:125px}
+.open #workspace{position:relative}
+.open #nav{position:absolute;top:0;left:0;width:150px;height:100%;display:flex;flex-direction:column;gap:5px;padding:18px 10px;background:#09090a;border-right:1px solid #ffffff0b;border-top:1px solid #ffffff0b;border-bottom:0}
+.open #nav button{text-align:left;min-height:38px;flex:none;padding:0 12px;font-size:12px}
+.open #nav button:last-child{margin:12px 0 0}
+.open #nav button.active{background:#252527;color:#fff;font-weight:600}
+.open #page{margin-left:150px;height:474px;padding:22px;position:relative}
+.open footer{margin-left:150px}
+.open #bar{height:62px;border-bottom:1px solid #ffffff0b}
+.card{background:#111113;border-color:#ffffff04;border-radius:17px}
+.primary{background:var(--accent);color:#090909;border-radius:11px}
+.secondary{background:#222225;border:0;border-radius:10px;color:#eee}
+.secondary:hover{background:#303033}
+.open h1{font-weight:650;letter-spacing:-.8px}.open .sub{color:#9d9da4}
+.open .eyebrow{color:#a4a4ad;letter-spacing:1.3px}
+body[data-theme=noir] .robo-stage{background:#060607;border-color:#1b1b1e}
+.robo-stage{height:162px;gap:22px}.mood-grid{gap:7px}.mood-grid button{padding:9px 5px;color:#aaa}
+.hero-strip{margin:-22px -22px 22px;padding:26px 24px 18px;background:linear-gradient(12deg,#77502b,#883f46 37%,#4c2e75 72%,#0b0713);position:relative;isolation:isolate}
+.hero-strip:before{content:'';position:absolute;inset:0;background:linear-gradient(#000 0%,transparent 100%);z-index:-1}
+.hero-strip h1{font-size:28px;margin-top:34px}.hero-strip .sub{margin:4px 0 0;color:#e2d4d4;font-size:11px}
+.hero-clock{position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:190px;border-radius:0 0 25px 25px;background:#000;text-align:center;padding:2px 0 9px;font-size:22px;font-weight:650;letter-spacing:-1px}
+.hero-clock small{display:block;font:8px Consolas,monospace;color:#aaa;letter-spacing:1px;margin:3px 0}
+.provider-card{padding:17px;border-radius:17px;background:#111113;margin:13px 0}
+.provider-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;color:#090b10;background:#5b85ec;font-size:17px;letter-spacing:2px;font-weight:900}
+.connection-badge{background:#252527;color:#e8e8e8;border-radius:20px;padding:5px 9px;font-size:10px;white-space:nowrap}
+.connection-badge.connected:before{content:'●';color:#78d883;font-size:9px;margin-right:6px}
+.provider-card .small{line-height:1.7}
+.provider-actions{margin-top:13px;display:flex;gap:8px;flex-wrap:wrap}
+.settings-grid{gap:0 18px}.settings-grid h2{font-size:13px}
+.setting-row{padding:9px 0}.settings-grid input{font-size:11px}
+.chat-layout{height:430px}.message{background:#121214;border-color:#ffffff06}.message.user{background:#232326;border-color:transparent}.message small{color:#aaa}
+.launch-grid{gap:7px}.launch{background:#111113;border-color:#ffffff03}
+.grid{gap:10px}.metric{font-size:23px}.small.muted{line-height:1.6}
+.mood-name{font-size:22px}.mood-grid button.selected{background:#232326;border-color:#777;color:#fff}
+.stream-cursor:after{content:' ▍';color:#888}
+@media(prefers-reduced-motion:reduce){.robo-eyes{filter:none!important}}

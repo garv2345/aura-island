@@ -1,0 +1,51 @@
+// Real Electron renderer/IPC; local original lyric fixtures, no external music account.
+const {app,shell}=require('electron');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict');
+app.setPath('userData',fs.mkdtempSync(path.join(os.tmpdir(),'aura-music-audit-')));process.argv.push('--smoke-profile');
+let main,native,slowResolve,launches=0,mediaCommands=[];
+require('../src/media-keys.cjs').MediaKeys=class{start(){return Promise.resolve();}send(action){mediaCommands.push(action);return Promise.resolve(true);}close(){}};
+const originalLines=['When the windows catch the morning','Let the city turn to color','Every little light is moving','And the robot finds its rhythm','We can let the moment linger','Till the music takes us home'];
+const lyricFixture=()=>({lines:originalLines.map((text,i)=>({at:i*4,text})),source:'Local audit fixture'});
+require('../src/windows.cjs').WindowsBridge=class{constructor(onData){this.onData=onData;native=this;}configure(){}stop(){}};
+require('../src/lyrics.cjs').Lyrics=class{get(song){if(song.title==='Slow track')return new Promise(resolve=>slowResolve=resolve);if(song.title==='Plain track')return Promise.resolve({lines:[],plain:'Original unsynced words\nWaiting on a quiet afternoon'});if(song.title==='Missing track')return Promise.resolve({lines:[],error:'No lyrics found for this track.'});return Promise.resolve(lyricFixture());}};
+shell.openExternal=async()=>{launches++;};
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const js=code=>main.webContents.executeJavaScript(code,true);
+function media(title,position,playing=true){native.onData({media:{available:true,sourceApp:'Spotify.exe',title,artist:'Aura Sessions',position,duration:100,playing,sampledAt:Date.now(),color:'#6c56b3'}});}
+app.on('browser-window-created',(_,win)=>{if(main)return;main=win;main.webContents.once('did-finish-load',()=>audit().catch(error=>{console.error(error);app.exit(1);}));});
+require('../src/main.cjs');
+async function audit(){
+  await sleep(700);await js("settings({startupAnimation:false,openOnHover:false,lyrics:true,wordByWord:true,dancing:true,musicAmbient:true,performance:'smooth'})");
+  media('Color in the morning',9);await js("navigate('music');AuraRobo.setActivity('idle')");await sleep(1100);
+  assert.equal(await js("document.querySelectorAll('[data-view=phone]').length"),0);assert.equal(await js("typeof window.aura.phoneAccess"),'undefined');
+  assert.equal(await js("document.querySelector('.lyric-row.active').textContent"),originalLines[2]);
+  assert.equal(await js("document.querySelectorAll('.media-control').length"),3);await js("for(let i=0;i<5;i++)document.querySelector('[data-media=next]').click();document.querySelector('[data-media=play]').click();document.querySelector('[data-media=louder]').click()");await sleep(100);assert.deepEqual(mediaCommands,['next','next','next','next','next','play','louder']);assert(await js("document.querySelector('.music-bot svg')!==null"));
+  const centered=await js("(()=>{const a=document.querySelector('.lyric-row.active').getBoundingClientRect(),b=document.querySelector('#lyricsScroll').getBoundingClientRect();return Math.abs(a.y+a.height/2-b.y-b.height/2)<12;})()");if(!centered){console.log(await js("JSON.stringify((()=>{const a=document.querySelector('.lyric-row.active'),b=document.querySelector('#lyricsScroll');return {active:a.getBoundingClientRect().toJSON(),scroll:b.getBoundingClientRect().toJSON(),top:b.scrollTop,height:b.scrollHeight,open:isOpen,position:AuraMusicTiming.position(AuraCustomizationClient.media())};})())"));fs.writeFileSync(path.resolve('test-output/music-debug.png'),(await main.webContents.capturePage()).toPNG());}assert(centered,'Active lyric is not centered');
+  assert(await js('AuraRobo.diagnostics().dancePulses>0'));assert.equal(await js("getComputedStyle(document.querySelector('.lyric-ambient i')).animationPlayState"),'running');
+  fs.mkdirSync(path.resolve('test-output'),{recursive:true});fs.writeFileSync(path.resolve('test-output/music-lyrics.png'),(await main.webContents.capturePage()).toPNG());
+  await js("navigate('home');AuraRobo.setActivity('idle')");await sleep(800);
+  assert.equal(await js("document.querySelector('#hubMusicState').textContent"),'Playing');
+  const homeTransform=await js("getComputedStyle(document.querySelector('.hub-bot [data-robo]')).transform");await sleep(300);assert.notEqual(await js("getComputedStyle(document.querySelector('.hub-bot [data-robo]')).transform"),homeTransform,'Home robot is static');
+  assert.equal(await js("getComputedStyle(document.querySelector('#hubMusicIcon')).backgroundColor"),'rgba(0, 0, 0, 0)');
+  fs.writeFileSync(path.resolve('test-output/music-home.png'),(await main.webContents.capturePage()).toPNG());
+  media('Color in the morning',11,false);await sleep(150);assert.equal(await js("document.querySelector('#hubMusicState').textContent"),'Paused');assert.equal(await js("document.querySelector('.hub-bot [data-robo]').classList.contains('robo-dancing')"),false);
+  media('Color in the morning',11);await js("expand(false)");await sleep(1000);
+  assert.equal(await js("document.querySelectorAll('.compact-music').length"),0);
+  assert.equal(await js("getComputedStyle(document.querySelector('#island'),'::before').animationName"),'music-light-rise');
+  const glowTransform=await js("getComputedStyle(document.querySelector('#island'),'::before').transform");await sleep(300);assert.notEqual(await js("getComputedStyle(document.querySelector('#island'),'::before').transform"),glowTransform,'Rising glow is static');
+  fs.writeFileSync(path.resolve('test-output/music-notch.png'),(await main.webContents.capturePage()).toPNG());
+  await js("navigate('music')");await sleep(650);
+  media('Color in the morning',13,false);await sleep(300);assert.equal(await js("document.querySelector('.lyric-row.active').textContent"),originalLines[3]);assert.equal(await js("document.querySelector('.music-bot').classList.contains('robo-dancing')"),false);assert.equal(await js("getComputedStyle(document.querySelector('.lyric-ambient i')).animationPlayState"),'paused');assert.equal(await js("document.querySelector('#island').dataset.music"),'false');
+  const paused=await js("document.querySelector('#musicElapsed').textContent");await sleep(500);assert.equal(await js("document.querySelector('#musicElapsed').textContent"),paused);
+  media('Color in the morning',5);await sleep(350);assert.equal(await js("document.querySelector('.lyric-row.active').textContent"),originalLines[1]);
+  media('Slow track',1);await sleep(100);media('Color in the morning',1);await sleep(250);slowResolve({lines:[{at:0,text:'STALE RESPONSE'}]});await sleep(250);assert(!await js("document.querySelector('#lyricLines').textContent.includes('STALE RESPONSE')"));
+  media('Plain track',2);await sleep(300);assert(await js("document.querySelector('.lyrics-plain').textContent.includes('Original unsynced words')"));assert.equal(await js("document.querySelectorAll('.lyric-row.active').length"),0);
+  media('Missing track',0);await sleep(300);assert(await js("document.querySelector('.lyrics-message').textContent.includes('No lyrics found')"));
+  media('Color in the morning',9);await sleep(350);
+  main.webContents.debugger.attach('1.3');await main.webContents.debugger.sendCommand('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});await js('AuraCustomizationClient.refresh()');await sleep(300);
+  const before=await js('AuraRobo.diagnostics().dancePulses');media('Color in the morning',17);await sleep(350);assert.equal(await js('AuraRobo.diagnostics().dancePulses'),before);assert.equal(await js("getComputedStyle(document.querySelector('.lyric-ambient i')).animationName"),'none');
+  await main.webContents.debugger.sendCommand('Emulation.setEmulatedMedia',{features:[]});main.webContents.debugger.detach();
+  await js("settings({performance:'light'})");await sleep(200);assert.equal(await js("document.querySelector('.music-bot').classList.contains('robo-dancing')"),false);
+  await js("settings({performance:'smooth'});document.querySelector('[data-pref=dancing]').click()");await sleep(250);assert.equal(await js('state.settings.dancing'),false);
+  assert.equal(launches,0);console.log('MUSIC UI PASS: phone removed; home robot dancing, refined Spotify tile, playback labels, rising ambient notch light without bars, centered lyric follow, word progress, controls, pause, backward seek, stale responses, plain/missing lyrics, robot pulses, reduced motion, Light mode and dance toggle.');app.exit(0);
+}
