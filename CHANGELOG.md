@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.14
+
+- Island → Position adds nine docking points, X/Y offsets, 10-pixel nudges, Below browser tabs and Reset position.
+- Placement persists, respects the selected monitor/work area, and clamps windows to the screen.
+- Edge and center docking remain visually anchored during expansion; oversized panels scale to fit small work areas.
+- The collapsed native canvas follows the compact content width with safe animation preparation.
+
 ## 0.4.13
 
 - Collapsed island shows the current song and artist instead of stale completed agent labels; paused media is labelled correctly.

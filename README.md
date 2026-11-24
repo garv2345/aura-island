@@ -16,6 +16,8 @@ A separate C# / WPF / .NET 10 comparison prototype is in [native-wpf](native-wpf
 
 ## Current update
 
+Version 0.4.14 adds **Island → Position**: nine docks, horizontal/vertical offsets, 10-pixel arrow nudges, a **Below browser tabs** preset and **Reset position**. Screen selection is directly below. Position is saved automatically; the island stays on-screen and expands relative to its dock. Offsets use Windows logical pixels.
+
 Version 0.4.13 displays the current song and artist in the collapsed island, ahead of completed agent tasks. Active work, chat and permission requests remain higher priority. Pausing shows Paused; ending the media session clears the song. **Island → Now playing** controls this display independently of robot dance and lyrics.
 
 Version 0.4.12 lets **Collapsed click-through** and **Open on hover** work together. Hold over Aura for 0.6 seconds to open it; quick clicks pass through while it is collapsed. Expanded controls and pending permission buttons are clickable. Moving away closes non-editing pages after 0.45 seconds. Both switches are in General → Behaviour.
@@ -42,7 +44,7 @@ Version 0.4.5 removes the Phone Link panel and its notification reader. While mu
 
 Lyrics and dancing are enabled once when upgrading to 0.4.3. Use the music view’s **Ambient** and **Robot dance** controls to turn effects off; Island settings also controls lyrics and word highlights. Reduced-motion and Light performance mode suppress dancing and ambient movement. Pausing stops dance movement and the background drift. LRCLIB supplies lyrics when available; tracks with only plain lyrics display them without claiming sync. Missing lyrics and track changes clear the previous track’s text. Word timing is estimated from line timestamps and may differ from the singer. LRCLIB receives the current title, artist and duration to find lyrics when lyrics are enabled.
 
-Double-click `Start-Aura.cmd` to launch the installed Aura copy, or the development copy when Aura is not installed. The local 0.4.13 installer and portable executable are in `release-0.4.13`; GitHub release builds use `release`.
+Double-click `Start-Aura.cmd` to launch the installed Aura copy, or the development copy when Aura is not installed. The local 0.4.14 installer and portable executable are in `release-0.4.14`; GitHub release builds use `release`.
 
 Windows 10/11, Node.js 22 or newer, npm and internet for the initial dependency download:
 

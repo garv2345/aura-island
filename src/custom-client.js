@@ -97,6 +97,8 @@
   async function save(changes,{redraw=true}={}){const top=$('#page').scrollTop;try{await ctx.settings(changes);if(redraw){ctx.render();$('#page').scrollTop=top;}refresh();}catch{ctx.render();$('#page').scrollTop=top;} }
   function value(raw){if(raw==='true')return true;if(raw==='false')return false;if(/^[\d.]+$/.test(raw))return Number(raw);return raw;}
   async function action(name,button){const api=ctx.api;
+    if(name==='position-browser')return save({positionAnchor:'top-center',positionX:0,positionY:112,float:false});
+    if(name==='position-reset')return save({positionAnchor:'top-center',positionX:0,positionY:0,float:false});
     if(name==='save-bot-name')return save({botName:$('#botName').value});
     if(name==='save-guard-custom')return save({guardCustom:$('#guardCustom').value});
     if(name==='reset-shortcuts')return save({shortcuts:structuredClone(AuraPreferences.defaults.shortcuts)});
@@ -122,6 +124,7 @@
     for(const side of ['Left','Right'])$('#idle'+side).onclick=()=>{const which=p()[side.toLowerCase()+'Widget'];if(['wifi','bluetooth'].includes(which))ctx.api.systemSettings(which);else ctx.expand(true);};
     document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{
       if(b.dataset.roboSection){document.querySelector('#robo-'+b.dataset.roboSection)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});document.querySelectorAll('[data-robo-section]').forEach(node=>node.setAttribute('aria-current',String(node===b)));return;}
+      if(b.dataset.positionNudge){const direction=b.dataset.positionNudge,axis=['left','right'].includes(direction)?'positionX':'positionY',step=['left','up'].includes(direction)?-10:10;return save({[axis]:(Number(p()[axis])||0)+step});}
       if(b.dataset.pref)return save({[b.dataset.pref]:value(b.dataset.value)});
       if(b.dataset.outfit)return save({outfit:b.dataset.outfit});
       if(b.dataset.guardSite){const list=p().guardSites.includes(b.dataset.guardSite)?p().guardSites.filter(v=>v!==b.dataset.guardSite):[...p().guardSites,b.dataset.guardSite];return save({guardSites:list});}
@@ -134,7 +137,7 @@
       if(b.dataset.adapter){const s=await ctx.api.adapterSet({agent:b.dataset.adapter,enabled:!p().adapters?.[b.dataset.adapter]});ctx.replaceSettings(s);ctx.render();ctx.toast(s.adapters[b.dataset.adapter]?'Adapter installed. Review the hooks in your agent before use.':'Aura adapter removed. Other hooks were kept.');return;}
       if(b.dataset.action)await action(b.dataset.action,b);
     }catch(e){ctx.toast(e.message.replace(/^Error invoking remote method '[^']+': Error: /,''));}});
-    document.addEventListener('change',e=>{const t=e.target;if(t.dataset.prefToggle)save({[t.dataset.prefToggle]:t.checked});if(t.dataset.appToggle){const list=p().appsEnabled.includes(t.dataset.appToggle)?p().appsEnabled.filter(v=>v!==t.dataset.appToggle):[...p().appsEnabled,t.dataset.appToggle];save({appsEnabled:list});}if(t.dataset.prefColor)save({[t.dataset.prefColor]:t.value});if(t.dataset.prefRange)save({[t.dataset.prefRange]:Number(t.value)},{redraw:false});});
+    document.addEventListener('change',e=>{const t=e.target;if(t.dataset.positionOffset){const key=t.dataset.positionOffset;save({[key]:Number(t.value)},{redraw:false}).then(()=>{t.value=p()[key];});}if(t.dataset.prefToggle)save({[t.dataset.prefToggle]:t.checked});if(t.dataset.appToggle){const list=p().appsEnabled.includes(t.dataset.appToggle)?p().appsEnabled.filter(v=>v!==t.dataset.appToggle):[...p().appsEnabled,t.dataset.appToggle];save({appsEnabled:list});}if(t.dataset.prefColor)save({[t.dataset.prefColor]:t.value});if(t.dataset.prefRange)save({[t.dataset.prefRange]:Number(t.value)},{redraw:false});});
     document.addEventListener('input',e=>{const t=e.target;if(t.id==='prefSearch'){const q=t.value.toLowerCase();document.querySelectorAll('.pref-row').forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(q));}if(t.dataset.prefRange){t.nextElementSibling.textContent=t.value+'%';if(t.dataset.prefRange==='transparency'){p().transparency=Number(t.value);appearance();}}});
     document.addEventListener('keydown',async e=>{if(!shortcutCapture)return;e.preventDefault();e.stopImmediatePropagation();if(e.key==='Escape'){shortcutCapture=null;ctx.render();return;}if(['Control','Alt','Shift','Meta'].includes(e.key))return;if(!e.ctrlKey&&!e.altKey&&!e.metaKey){ctx.toast('Include Control, Alt or Windows.');return;}const keys=[e.ctrlKey?'Control':'',e.altKey?'Alt':'',e.shiftKey?'Shift':'',e.metaKey?'Super':'',e.code==='Space'?'Space':e.key.length===1?e.key.toUpperCase():e.key].filter(Boolean).join('+');const id=shortcutCapture.id;shortcutCapture=null;await save({shortcuts:{...p().shortcuts,[id]:keys}});},true);
     document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(lyricTimer);lyricTimer=null;releaseLyricsView();$('#island').style.setProperty('--music-pulse','0');const experience=$('#musicExperience');if(experience)experience.dataset.playing='false';}else refresh();});

@@ -10,6 +10,7 @@ const { promisify } = require('node:util');
 const run = promisify(execFile);
 const { normalizeEvent, inside, sameToken, clamp } = require('./core.cjs');
 const {Codex}=require('./codex.cjs');
+const placement=require('./placement.cjs');
 const preferences=require('./preferences.js');const {WindowsBridge}=require('./windows.cjs');
 const adapters=require('./adapters.cjs');
 const {MediaKeys}=require('./media-keys.cjs');
@@ -21,7 +22,7 @@ app.setName('Aura Island');
 const smoke = process.argv.includes('--smoke-test');
 if (!process.argv.includes('--smoke-profile')) app.setPath('userData', smoke ? path.join(os.tmpdir(), 'aura-smoke-' + process.pid) : path.join(app.getPath('appData'), 'Aura-Island'));
 if (!app.requestSingleInstanceLock()) { app.quit(); } else {
-let win,settingsWin,quitting=false, tray, server, expanded = false, expandedWidth=784,expandedHeight=256,interactive = false, heartbeat = 0;
+let win,settingsWin,quitting=false, tray, server, expanded = false, expandedWidth=784,expandedHeight=256,collapsedWidth=200,interactive = false, heartbeat = 0;
 let clips = [], lastClip = '', activities = [], pending = new Map(), demoTimers = [];
 let focus = null, lastCpu = os.cpus(), cpu = 0, token, project = null;
 let heartbeatTimer, clipboardTimer, focusTimer;
@@ -55,9 +56,9 @@ function broadcast(extra = {}) {for(const target of [win,settingsWin])if(target&
 function display() { return screen.getAllDisplays().find(d => String(d.id) === String(data.display)) || screen.getPrimaryDisplay(); }
 function position() {
   if (!win||buddyDrag) return;
-  const d = display(), scale = Number(data.scale) || 1;
-  const width = Math.round((expanded ? expandedWidth : 424) * scale), height = Math.round((expanded ? expandedHeight : 64) * scale);
-  win.setBounds({ x: Math.round(d.workArea.x + (d.workArea.width - width) / 2), y: d.bounds.y + (data.float ? 12 : 0), width, height });
+  const d=display(),logicalWidth=expanded?expandedWidth:collapsedWidth,logicalHeight=expanded?expandedHeight:64;
+  const scale=Math.min(Number(data.scale)||1,d.workArea.width/logicalWidth,d.workArea.height/logicalHeight);
+  win.setBounds(placement.bounds(d,logicalWidth*scale,logicalHeight*scale,data));
   win.webContents.setZoomFactor(scale);
   enforceCollapsedPassThrough();
 }
@@ -74,7 +75,16 @@ function allowed(event) { try{const known=[win,settingsWin].some(w=>w&&!w.isDest
 function handle(name, fn) { ipcMain.handle('aura:' + name, async (e, p) => { if(!win||win.isDestroyed()||e.sender.isDestroyed())return;if (!allowed(e)) throw new Error('Untrusted window'); return fn(p, e); }); }
 const ps = code => run(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'), ['-NoProfile', '-NonInteractive', '-Command', code], { windowsHide: true, timeout: 12000, maxBuffer: 1024 * 1024 }).then(r => r.stdout.trim());
 handle('state', () => ({ settings: publicData(), activities, approvals:approvals.list(),agentConnection,usageState,focus, clips, clipboardError, files: fileList(), project, version: app.getVersion(), displays: screen.getAllDisplays().map((d, i) => ({ id: String(d.id), name: `Display ${i + 1} · ${d.size.width}×${d.size.height}` })) }));
-handle('expand', (p,e) => {if(e.sender!==win.webContents)return true;expanded=typeof p==='object'?!!p?.open:!!p;if(p&&typeof p==='object'){if(Number.isFinite(p.width))expandedWidth=Math.round(Math.max(424,Math.min(860,p.width)));if(Number.isFinite(p.height))expandedHeight=Math.round(Math.max(64,Math.min(610,p.height)));}position();return true;});
+handle('expand',(p,e)=>{
+ if(e.sender!==win.webContents)return true;
+ if(p&&typeof p==='object'&&p.prepare&&p.open===false){if(Number.isFinite(p.width))collapsedWidth=Math.max(collapsedWidth,Math.round(Math.max(200,Math.min(500,p.width))));if(!expanded)position();return true;}
+ expanded=typeof p==='object'?!!p?.open:!!p;
+ if(p&&typeof p==='object'){
+  if(expanded){if(Number.isFinite(p.width))expandedWidth=Math.round(Math.max(424,Math.min(860,p.width)));if(Number.isFinite(p.height))expandedHeight=Math.round(Math.max(64,Math.min(610,p.height)));}
+  else if(Number.isFinite(p.width))collapsedWidth=Math.round(Math.max(200,Math.min(500,p.width)));
+ }
+ position();return true;
+});
 handle('interact', (p,e) => {
   if(e.sender!==win.webContents||buddyDrag)return;
   clearTimeout(heartbeatTimer);

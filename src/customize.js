@@ -7,12 +7,20 @@ window.AuraCustomize={
   section(label,content){return `<h3 class="pref-section">${label}</h3><div class="pref-group">${content}</div>`;},
   slider(key,p,min,max,unit='%'){return `<div class="range-control"><input type="range" data-pref-range="${key}" min="${min}" max="${max}" value="${p[key]}"><output>${p[key]}${unit}</output></div>`;},
   head(title,sub){return AuraPanels.hero(title,sub)+`<input class="pref-search" id="prefSearch" placeholder="Search these settings…" aria-label="Search settings">`;},
+  position(p){
+    const r=this.row.bind(this),anchors=[['top-left','↖ Top left'],['top-center','↑ Top center'],['top-right','↗ Top right'],['middle-left','← Left'],['middle-center','• Center'],['middle-right','Right →'],['bottom-left','↙ Bottom left'],['bottom-center','↓ Bottom center'],['bottom-right','Bottom right ↘']];
+    return this.section('POSITION',r('Dock','Choose the part of the screen where Aura sits.','<div class="position-grid">'+this.choice('positionAnchor',anchors,p)+'</div>','data-position-row')+
+      r('Fine position','Positive X moves right; positive Y moves down.','<div class="position-offsets"><label>Horizontal X<input type="number" data-position-offset="positionX" aria-label="Horizontal position offset" min="-10000" max="10000" step="10" value="'+(Number(p.positionX)||0)+'"></label><label>Vertical Y<input type="number" data-position-offset="positionY" aria-label="Vertical position offset" min="-10000" max="10000" step="10" value="'+(Number(p.positionY)||0)+'"></label></div>','data-position-row')+
+      r('Nudge','Move 10 logical pixels with each click.','<div class="segments">'+[['left','←'],['up','↑'],['down','↓'],['right','→']].map(([id,label])=>'<button data-position-nudge="'+id+'" aria-label="Move Aura '+id+'">'+label+'</button>').join('')+'</div>')+
+      r('Quick placement','Move below browser tabs, or restore the top-center position.','<div class="segments"><button data-action="position-browser">Below browser tabs</button><button data-action="position-reset">Reset position</button></div>'))+
+      this.note('Position saves automatically. Offsets use Windows logical pixels. Aura stays within the selected screen; an expanded panel may shift to fit.');
+  },
   island(){const {state}=this.ctx,p=state.settings,r=this.row.bind(this),t=k=>this.toggle(k,p),c=(k,a)=>this.choice(k,a,p);
-    return this.head('Island','How the island looks and what it shows')+this.section('LOOK',
+    return this.head('Island','How the island looks and what it shows')+this.position(p)+this.section('LOOK',
       r('Character','White eyes or the full capsule robot.',c('botStyle',[['eyes','White eyes'],['robot','Robot']]))+
       r('Size','Scale the island and everything inside it.',c('scale',[[.85,'Compact'],[1,'Normal'],[1.15,'Large']]))+
       r('Screen','Choose where Aura sits.',`<select id="display"><option value="primary">Primary display</option>${(state.displays||[]).map(d=>`<option value="${d.id}" ${p.display===d.id?'selected':''}>${d.name}</option>`).join('')}</select>`)+
-      r('Style','Attached to the top edge, or floating just below.',c('float',[[false,'Attached'],[true,'Floating']]))+
+      r('Edge gap','Optional 12-pixel spacing from top or bottom docks, before your offsets.',c('float',[[false,'No gap'],[true,'12 px gap']]))+
       r('Material','Black, or translucent colour. Light mode uses transparency without blur.',c('material',[['black','Black'],['glass','Colour glass']]))+
       r('See-through','How much of your desktop shows through.',this.slider('transparency',p,0,85))+
       r('Glass colour','Automatic follows the current AI state.',c('glassColor',[['automatic','Automatic'],['blue','Blue'],['purple','Purple'],['pink','Pink'],['green','Green'],['orange','Orange'],['grey','Grey']]))+
