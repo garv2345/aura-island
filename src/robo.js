@@ -35,7 +35,7 @@
   }
   document.addEventListener('click',e=>{const node=e.target.closest('[data-robo]')||e.target.closest('.hub-bot,#brand')?.querySelector('[data-robo]');if(!node||document.body.classList.contains('buddy-dragging'))return;e.preventDefault();e.stopImmediatePropagation();poke(node);});
   function setMood(next, { temporary = 0, react = true } = {}) {
-    if (!eyes[next]) return; clearTimeout(restoreTimer); if (mood === next) return;
+    if (!eyes[next]) return; clearTimeout(restoreTimer); if (mood === next) { refresh(); if(temporary)restoreTimer=setTimeout(()=>setMood(baseMood),temporary); return; }
     mood = next; refresh();
     const label=document.querySelector('#moodLabel');if(label)label.textContent=labels[mood];
     if (react) { counters.reactions++; for (const node of nodes()) animate(node.querySelector('.robo-shell'), [{transform:'translateY(0) scale(1)'},{transform:'translateY(3px) scale(1.035,.95)',offset:.25},{transform:'translateY(-3px) scale(.98,1.025)',offset:.55},{transform:'translateY(0) scale(1)'}], {duration:480,easing:'cubic-bezier(.2,.7,.2,1)'}); }

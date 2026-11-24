@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.10
+
+- Choosing a Wardrobe eye colour applies fixed-colour mode immediately; explicit My colour / Agent status controls make precedence clear.
+- Agent-status colour refreshes even when the robot expression already matches the new activity.
+- The eye glow follows the selected colour instead of always glowing white.
+- Custom colours and automatic state colours are verified in both island styles and separate settings/preview windows without screen captures.
+
 ## 0.4.9
 
 - Release lyric DOM rows and ResizeObservers on navigation, collapse and hide.

@@ -11,7 +11,7 @@ body[data-theme=noir] #island{background:#000;border-color:#000;box-shadow:none}
 body[data-attached=true] #island:not(.open){border-top:0;border-top-left-radius:0!important;border-top-right-radius:0!important}
 body[data-bot=eyes] .robo-head,body[data-bot=eyes] .robo-visor,body[data-bot=eyes] .robo-shine,body[data-bot=eyes] .robo-ear,body[data-bot=eyes] .antenna,body[data-bot=eyes] .antenna-tip{display:none}
 body[data-bot=eyes] .robo-character{color:#fff;width:58px;height:38px}
-body[data-bot=eyes] .robo-eyes{filter:drop-shadow(0 0 3px #ffffff70)}
+body[data-bot=eyes] .robo-eyes{filter:drop-shadow(0 0 3px color-mix(in srgb,currentColor 45%,transparent))}
 body[data-bot=eyes] .robo-character[data-mood=love],body[data-bot=eyes] .robo-character[data-mood=error],body[data-bot=eyes] .robo-character[data-mood=thinking]{color:#fff}
 body[data-bot=eyes] .robo-zzz{display:none}
 body[data-bot=eyes] .robo-stage .robo-character{width:190px;height:125px}

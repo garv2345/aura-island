@@ -16,6 +16,9 @@
     if(Array.isArray(input.appsEnabled))out.appsEnabled=[...new Set(input.appsEnabled.filter(v=>defaults.appsEnabled.includes(v)))];
     if(Array.isArray(input.guardSites))out.guardSites=[...new Set(input.guardSites.filter(v=>typeof v==='string').map(v=>v.trim().slice(0,40)).filter(Boolean))].slice(0,20);
     if(input.shortcuts&&typeof input.shortcuts==='object'){out.shortcuts={};for(const key of Object.keys(defaults.shortcuts)){const s=input.shortcuts[key];if(typeof s==='string'&&/^[A-Za-z0-9+ -]{1,80}$/.test(s)&&/Control|Alt|Shift|Super|CommandOrControl/.test(s))out.shortcuts[key]=s;}}
+    // Selecting a wardrobe eye colour is an explicit fixed-colour choice.
+    // A caller can still explicitly select agent-status colours in the same patch.
+    if(out.eyeColor&&typeof input.trafficEyes!=='boolean')out.trafficEyes=false;
     if(out.trafficPreset){[out.workColor,out.doneColor,out.errorColor]=palettes[out.trafficPreset];}
     return out;
   }
