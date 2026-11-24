@@ -100,7 +100,6 @@ handle('settings', p => {
   const changes=preferences.patch(p);if(changes.shortcuts){const proposed={...data.shortcuts,...changes.shortcuts};registerShortcuts(proposed,true);changes.shortcuts=proposed;}
   Object.assign(data,changes);
   for (const k of ['float', 'openOnHover', 'clipboard', 'notifications']) if (typeof p[k] === 'boolean') data[k] = p[k];
-  if(data.clickThroughCollapsed)data.openOnHover=false;
   if (['noir','violet', 'mint', 'amber'].includes(p.theme)) data.theme = p.theme;
   if(['eyes','robot'].includes(p.botStyle))data.botStyle=p.botStyle;
   if(['codex','api','claude'].includes(p.chatProvider))data.chatProvider=p.chatProvider;

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.12
+
+- Hover opening and collapsed click-through now work together instead of overriding one another.
+- A 600 ms deliberate hover opens an interactive island while quick pointer passes and clicks remain transparent when collapsed.
+- Leaving non-editing pages closes after 450 ms in combined mode; pending approvals remain stable and clickable.
+- Leaving early or disabling hover cancels a queued opening; spring reversals and smooth rendering are preserved.
+
 ## 0.4.11
 
 - Optional collapsed click-through keeps browser tabs and underlying apps clickable while Aura remains visible.
