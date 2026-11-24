@@ -48,7 +48,7 @@ const mediaKeys=new MediaKeys();
 const native=new WindowsBridge(onNative);const countedTasks=new Set();
 const nativeSubscriptions=new Map();
 const approvals=new Approvals({onChange:items=>broadcast({approvals:items})});
-function configureNative(){const scopes=[...nativeSubscriptions.values()];native.configure({windows:data.guardEnabled||data.gameMode,media:scopes.some(s=>s.media)||data.dancing||data.musicColor||data.lyrics,system:scopes.some(s=>s.system)||data.batteryWarning||data.bluetoothBatteryWarning,battery:!!data.bluetoothBatteryWarning});}
+function configureNative(){const scopes=[...nativeSubscriptions.values()];native.configure({windows:data.guardEnabled||data.gameMode,media:scopes.some(s=>s.media)||data.mediaInIsland||data.dancing||data.musicColor||data.lyrics,system:scopes.some(s=>s.system)||data.batteryWarning||data.bluetoothBatteryWarning,battery:!!data.bluetoothBatteryWarning});}
 function persist() { fs.mkdirSync(path.dirname(storePath), { recursive: true }); fs.writeFileSync(storePath, JSON.stringify(data, null, 2)); }
 function publicData() { const { sealedKey,sealedClaudeKey,adapterCommands, ...rest } = data; return { ...rest, hasKey: !!sealedKey,hasClaudeKey:!!sealedClaudeKey }; }
 function broadcast(extra = {}) {for(const target of [win,settingsWin])if(target&&!target.isDestroyed())target.webContents.send('aura:update',extra.codexEvent||extra.nativeState?extra:{activities,focus,...extra});}

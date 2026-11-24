@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.13
+
+- Collapsed island shows the current song and artist instead of stale completed agent labels; paused media is labelled correctly.
+- Pending permissions, active work and chat remain higher priority; completing work restores the media summary.
+- Track, pause and session changes update the summary without rebuilding it for timeline-only samples.
+- Now playing can be toggled in Island settings, independently of dancing and lyrics.
+
 ## 0.4.12
 
 - Hover opening and collapsed click-through now work together instead of overriding one another.

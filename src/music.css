@@ -68,3 +68,7 @@ body[data-performance=light] .lyric-ambient i,body[data-performance=light] .robo
 @keyframes notch-dance{0%,100%{transform:translateY(3px) rotate(-7deg)}35%{transform:translateY(-7px) rotate(8deg)}65%{transform:translateY(-2px) rotate(-4deg)}}
 body[data-performance=light] #island::before,body[data-performance=light] .hub-agent::before,body[data-performance=light] .hub-bot .robo-dancing,body[data-performance=light] .hub-bot::before,body[data-performance=light] .hub-bot::after{animation:none!important}
 @media(prefers-reduced-motion:reduce){#island::before,#island::after,.hub-agent::before,.hub-bot .robo-dancing,.hub-bot::before,.hub-bot::after,#island:not(.open) #brand .robo-dancing .robo-shell{animation:none!important}}
+
+/* Song metadata gets two readable lines in the collapsed notch. */
+body:not(.settings-window) #island:not(.open)[data-compact=media] #compactText strong{display:block;font-size:12px;line-height:1.25;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(.settings-window) #island:not(.open)[data-compact=media] #statusText{font-size:10px;line-height:1.25;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -30,7 +30,7 @@
       const seeked=Math.abs(AuraMusicTiming.position(media)-AuraMusicTiming.position(incoming))>.75;
       media=incoming.title?{...(changed?{position:0,duration:0}:media),...incoming}:{...incoming,playing:false,position:0,duration:0};
       if(changed)ensureLyrics();
-      if(visualChanged){updateMusic();appearance();}
+      if(visualChanged){updateMusic();appearance();ctx.updateBar();}
       else if(seeked||media.playing&&!lyricTimer)updateLyrics();
     }
   }

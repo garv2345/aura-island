@@ -33,7 +33,8 @@ const motion = AuraMotion.create({width:176,height:0,radius:24}, values => {
   $('#workspace').style.height = Math.max(0,values.height).toFixed(2)+'px';
 }, () => { if (!isOpen) api.expand(false); });
 $('#island').style.width = '176px';
-function compactWidth() { if(state.approvals?.length)return 408;return busy||['working','waiting','done','error'].includes(currentActivity()?.status) ? 360 : [state.settings.leftWidget,state.settings.rightWidget].some(v=>v&&v!=='nothing')?320:176; }
+function compactSummary(){return AuraSessions.compact(state.activities,{busy,approval:!!state.approvals?.length,media:state.settings.mediaInIsland===false?null:AuraCustomizationClient.media()});}
+function compactWidth() {const summary=compactSummary();if(summary.mode==='approval')return 408;return summary.mode==='media'||summary.mode==='thinking'||['working','waiting','done','error'].includes(summary.activity?.status)?360:[state.settings.leftWidget,state.settings.rightWidget].some(v=>v&&v!=='nothing')?320:176;}
 function releasePage() {
   if (isOpen) return;
   if(current==='chat'&&$('#prompt'))chatDraft=$('#prompt').value;
@@ -75,19 +76,25 @@ function updateBar(force=false) {
   if(request){if(hover)approvalHoverLock=true;clearTimeout(leaveTimer);}
   const nextApprovalMarkup=request?'<span title="Open the island to review the full action">'+esc(request.event.agent+' · '+(request.event.detail||request.event.title))+'</span><button class="approval-allow" data-approval="'+request.id+'" data-decision="allow">Allow</button><button class="approval-deny" data-approval="'+request.id+'" data-decision="deny">Deny</button>':'';
   if(nextApprovalMarkup!==approvalMarkup){approvalMarkup=nextApprovalMarkup;document.querySelector('#approvalStrip').innerHTML=approvalMarkup;}
-  document.querySelector('#island').dataset.signal=request?'waiting':currentActivity()?.status||'idle';
-  const latest=currentActivity(), text=busy?(state.settings.chatProvider==='codex'?'Codex':state.settings.chatProvider==='claude'?'Claude':'Aura')+' is thinking…':latest?`${latest.demo?'DEMO · ':''}${latest.agent} · ${{working:'Working',waiting:'Needs you',done:'Done',error:'Needs attention',idle:'Ready'}[latest.status]||latest.status}`:'A little space for your big ideas';
+  const summary=compactSummary(),latest=summary.activity,showMedia=summary.mode==='media';
+  $('#island').dataset.compact=summary.mode;
+  $('#island').dataset.signal=showMedia?'media':request?'waiting':latest?.status||'idle';
+  let text=busy?(state.settings.chatProvider==='codex'?'Codex':state.settings.chatProvider==='claude'?'Claude':'Aura')+' is thinking…':latest?`${latest.demo?'DEMO · ':''}${latest.agent} · ${{working:'Working',waiting:'Needs you',done:'Done',error:'Needs attention',idle:'Ready'}[latest.status]||latest.status}`:'A little space for your big ideas';
+  const title=showMedia?summary.media.title.trim():state.settings.botName||'Aura';
+  if(showMedia)text=[summary.media.artist,summary.media.playing?'Playing':'Paused'].filter(Boolean).join(' · ');
+  if($('#compactText strong').textContent!==title)$('#compactText strong').textContent=title;
+  $('#compactText').title=showMedia?[title,summary.media.artist].filter(Boolean).join(' · '):text;
   if($('#statusText').textContent!==text)$('#statusText').textContent=text;
   $('#island').classList.toggle('busy',latest?.status==='working');
-  $('#island').dataset.active=String(busy||['working','waiting','done','error'].includes(latest?.status));
+  $('#island').dataset.active=String(showMedia||busy||['working','waiting','done','error'].includes(latest?.status));
   $('#footerStatus').textContent=busy?'Waiting for your AI provider…':'Your desktop, in flow.';
-  const reaction=AuraSessions.reaction(state.activities,{busy,approval:!!request}),event=reaction.key;
+  const reaction=showMedia?{status:'idle',key:'media'}:AuraSessions.reaction(state.activities,{busy,approval:!!request}),event=reaction.key;
   if(force||event!==lastMoodEvent){lastMoodEvent=event;AuraRobo.setActivity(reaction.status);AuraCustomizationClient.appearance();if(!isOpen)motion.set({width:compactWidth()});}
 }
 function sidebarView(){
   const groups=[['WORKSPACE',['home','connect','ai','chat','apps','tools','project']],['ROBO',['robo','wardrobe']],['SETTINGS',['account','settings','notifications','island','guard','about']]];
   const item=id=>{const entry=tabs.find(tab=>tab[0]===id);return `<button data-view="${id}" class="${current===id?'active':''}" ${current===id?'aria-current="page"':''}>${icon(id)}<span>${navLabel(id,entry[1]).replace(/^\S+\s{2}/u,'')}</span></button>`;};
-  return `<div class="sidebar-brand"><span class="sidebar-brand-icon">${icon('island')}</span><span><strong>Aura Island</strong><small>Settings & workspace</small></span><b>v${esc(state.version||'0.4.12')}</b></div><div class="sidebar-scroll">${groups.map(([label,ids])=>`<section class="sidebar-group"><h2>${label}</h2>${ids.map(item).join('')}</section>`).join('')}${(state.settings.customApps||[]).length?`<section class="sidebar-group"><h2>YOUR SHORTCUTS</h2>${state.settings.customApps.map(app=>`<button data-open-custom="${app.id}">↗ <span>${esc(app.name)}</span></button>`).join('')}</section>`:''}</div><div class="sidebar-footer"><button data-view="robo" class="sidebar-profile"><span class="robo-character" data-robo role="img"></span><span><strong>${esc(state.settings.botName||'Aura')}</strong><small>${Number(state.settings.progress?.tasks)||0} tasks completed</small></span></button><button data-view="island" class="sidebar-appearance" title="Appearance" aria-label="Appearance">${icon('settings')}</button></div>`;
+  return `<div class="sidebar-brand"><span class="sidebar-brand-icon">${icon('island')}</span><span><strong>Aura Island</strong><small>Settings & workspace</small></span><b>v${esc(state.version||'0.4.13')}</b></div><div class="sidebar-scroll">${groups.map(([label,ids])=>`<section class="sidebar-group"><h2>${label}</h2>${ids.map(item).join('')}</section>`).join('')}${(state.settings.customApps||[]).length?`<section class="sidebar-group"><h2>YOUR SHORTCUTS</h2>${state.settings.customApps.map(app=>`<button data-open-custom="${app.id}">↗ <span>${esc(app.name)}</span></button>`).join('')}</section>`:''}</div><div class="sidebar-footer"><button data-view="robo" class="sidebar-profile"><span class="robo-character" data-robo role="img"></span><span><strong>${esc(state.settings.botName||'Aura')}</strong><small>${Number(state.settings.progress?.tasks)||0} tasks completed</small></span></button><button data-view="island" class="sidebar-appearance" title="Appearance" aria-label="Appearance">${icon('settings')}</button></div>`;
 }
 function render() {
   for(const b of document.querySelectorAll('#islandActions [data-view]')){if(b.dataset.view===current)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
