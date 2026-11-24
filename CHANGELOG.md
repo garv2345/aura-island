@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.11
+
+- Optional collapsed click-through keeps browser tabs and underlying apps clickable while Aura remains visible.
+- Ctrl+Alt+Space or the tray opens the interactive island; pending permission buttons remain clickable.
+- Native mouse policy rejects stale capture requests while collapsed, and collapsing releases capture immediately.
+- Enabling click-through turns off hover expansion. The option is in General → Behaviour.
+
 ## 0.4.10
 
 - Choosing a Wardrobe eye colour applies fixed-colour mode immediately; explicit My colour / Agent status controls make precedence clear.

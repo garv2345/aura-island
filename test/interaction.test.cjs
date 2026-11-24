@@ -32,3 +32,5 @@ test('a completed chat cannot freeze the outer face while an external agent work
   f.context.state.activities[0].status='waiting';f.update();assert.equal(moods.at(-1),'waiting');
   f.context.state.activities[0].status='done';f.update();assert.equal(moods.at(-1),'done');
 });
+
+test('collapsed click-through prevents hover expansion even if an old hover preference is still true',()=>{const f=fixture();f.context.state.settings.clickThroughCollapsed=true;f.handlers.mouseenter();f.flush();assert.equal(f.context.expansions,0);});

@@ -59,6 +59,10 @@ function position() {
   const width = Math.round((expanded ? expandedWidth : 424) * scale), height = Math.round((expanded ? expandedHeight : 64) * scale);
   win.setBounds({ x: Math.round(d.workArea.x + (d.workArea.width - width) / 2), y: d.bounds.y + (data.float ? 12 : 0), width, height });
   win.webContents.setZoomFactor(scale);
+  enforceCollapsedPassThrough();
+}
+function enforceCollapsedPassThrough(){
+  if(data.clickThroughCollapsed&&!expanded&&!approvals.list().length){clearTimeout(heartbeatTimer);interactive=false;win.setIgnoreMouseEvents(true,{forward:true});}
 }
 function open() {clearTimeout(gameTimer);explicitOpenUntil=Date.now()+60000;gameHidden=false; expanded = true; position(); win.show(); win.focus(); broadcast({ open: true }); }
 function notify(title,body,kind='done'){const preference={done:'notifyDone',waiting:'notifyQuestion',error:'notifyError',focus:'notifyFocus'}[kind];if(data.notifications&&(!preference||data[preference])&&Notification.isSupported())new Notification({title,body:String(body||'').slice(0,240)}).show();}
@@ -74,7 +78,8 @@ handle('expand', (p,e) => {if(e.sender!==win.webContents)return true;expanded=ty
 handle('interact', (p,e) => {
   if(e.sender!==win.webContents||buddyDrag)return;
   clearTimeout(heartbeatTimer);
-  if(interactive!==!!p){interactive=!!p;win.setIgnoreMouseEvents(!interactive,{forward:true});}
+  const capture=!!p&&(!data.clickThroughCollapsed||expanded||approvals.list().length>0);
+  if(interactive!==capture){interactive=capture;win.setIgnoreMouseEvents(!interactive,{forward:true});}
   if(interactive)heartbeatTimer=setTimeout(()=>{interactive=false;if(!win.isDestroyed())win.setIgnoreMouseEvents(true,{forward:true});},2500);
 });
 handle('hide', () => { win.hide(); });
@@ -95,6 +100,7 @@ handle('settings', p => {
   const changes=preferences.patch(p);if(changes.shortcuts){const proposed={...data.shortcuts,...changes.shortcuts};registerShortcuts(proposed,true);changes.shortcuts=proposed;}
   Object.assign(data,changes);
   for (const k of ['float', 'openOnHover', 'clipboard', 'notifications']) if (typeof p[k] === 'boolean') data[k] = p[k];
+  if(data.clickThroughCollapsed)data.openOnHover=false;
   if (['noir','violet', 'mint', 'amber'].includes(p.theme)) data.theme = p.theme;
   if(['eyes','robot'].includes(p.botStyle))data.botStyle=p.botStyle;
   if(['codex','api','claude'].includes(p.chatProvider))data.chatProvider=p.chatProvider;

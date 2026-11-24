@@ -16,6 +16,8 @@ A separate C# / WPF / .NET 10 comparison prototype is in [native-wpf](native-wpf
 
 ## Current update
 
+Version 0.4.11 adds **General → Behaviour → Collapsed click-through**. Enable it to keep Chrome’s middle tabs clickable through the closed notch. Ctrl+Alt+Space or the tray opens Aura; Escape collapses it. Hover opening is disabled in this mode, and pending Allow/Deny buttons still accept clicks. Ctrl+Alt+H remains the quick hide/show shortcut.
+
 Version 0.4.10 fixes eye-colour selection. Picking a Wardrobe eye colour selects **My colour**, which stays visible during agent activity. Choose **Agent status** in Wardrobe (or enable Traffic-light eyes in Robo) to use the work/done/error palette. Eye glow follows the displayed colour.
 
 Version 0.4.9 improves resource lifecycles and reduces redundant media DOM/IPC work while retaining the same visuals. See [PERFORMANCE.md](PERFORMANCE.md) for the stack, measurements and limits.
@@ -36,7 +38,7 @@ Version 0.4.5 removes the Phone Link panel and its notification reader. While mu
 
 Lyrics and dancing are enabled once when upgrading to 0.4.3. Use the music view’s **Ambient** and **Robot dance** controls to turn effects off; Island settings also controls lyrics and word highlights. Reduced-motion and Light performance mode suppress dancing and ambient movement. Pausing stops dance movement and the background drift. LRCLIB supplies lyrics when available; tracks with only plain lyrics display them without claiming sync. Missing lyrics and track changes clear the previous track’s text. Word timing is estimated from line timestamps and may differ from the singer. LRCLIB receives the current title, artist and duration to find lyrics when lyrics are enabled.
 
-Double-click `Start-Aura.cmd` to launch the installed Aura copy, or the development copy when Aura is not installed. The local 0.4.10 installer and portable executable are in `release-0.4.10`; GitHub release builds use `release`.
+Double-click `Start-Aura.cmd` to launch the installed Aura copy, or the development copy when Aura is not installed. The local 0.4.11 installer and portable executable are in `release-0.4.11`; GitHub release builds use `release`.
 
 Windows 10/11, Node.js 22 or newer, npm and internet for the initial dependency download:
 
