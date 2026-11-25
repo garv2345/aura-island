@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.17
+
+- Music and a running focus timer appear together as a main pill and a separate countdown bubble.
+- Deliberate hover over each opens its own compact controls; the timer panel links back to music and full timer settings.
+- Stopping or finishing the timer removes the secondary bubble. Permissions and active agent work take priority.
+- Both activities share the existing native window, clock and media connection; collapsed click-through remains available.
+
 ## 0.4.16
 
 - Hovering over the current music summary opens a small player with title, artist and previous/play-pause/next controls.

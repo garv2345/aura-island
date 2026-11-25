@@ -72,3 +72,18 @@ body:not(.settings-window)[data-view=peek] #page{overflow:hidden}
 .preview-transport button[data-media=play]{background:#fff;color:#101014}.preview-transport .aura-icon{width:17px;height:17px}
 .preview-open{display:flex;align-items:center;gap:7px;border-radius:9px;padding:8px 10px;background:#ffffff09;font-size:11px}.preview-open .aura-icon{width:13px;height:13px}
 .preview-transport button:hover,.preview-open:hover{box-shadow:inset 0 0 0 1px #ffffff55}.music-preview button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* Separate ongoing activity, inside the same transparent native canvas. */
+#secondaryActivity{display:none}
+body:not(.settings-window) #island:not(.open)[data-secondary=focus]{background:transparent!important;border-color:transparent!important;box-shadow:none}
+body:not(.settings-window) #island:not(.open)[data-secondary=focus] #bar{width:calc(100% - 100px);border-radius:24px;background:#000;overflow:hidden}
+body[data-material=glass]:not(.settings-window) #island:not(.open)[data-secondary=focus] #bar{background:var(--glass-background);box-shadow:inset 0 0 0 1px #ffffff15}
+body:not(.settings-window) #island:not(.open)[data-secondary=focus]::before,body:not(.settings-window) #island:not(.open)[data-secondary=focus]::after{display:none}
+body:not(.settings-window) #island:not(.open)[data-secondary=focus][data-music-ambient=true] #bar::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 130%,color-mix(in srgb,var(--music-color,#a88aff) 45%,transparent),transparent 75%)}
+body[data-attached=true]:not(.settings-window) #island:not(.open)[data-secondary=focus] #bar{border-top-left-radius:0;border-top-right-radius:0}
+body:not(.settings-window) #island:not(.open)[data-secondary=focus] #secondaryActivity:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;position:absolute;right:0;top:0;width:88px;height:48px;border-radius:24px;background:#08080a;border:1px solid #ffffff17;color:#e9be7e;font-size:11px;font-variant-numeric:tabular-nums;z-index:2;padding:0 8px}
+#secondaryActivity .aura-icon{width:16px;height:16px;flex:none}#secondaryActivity:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+body:not(.settings-window)[data-view=focusPeek] #islandActions .island-nav-primary button:not([data-view=home]):not([data-view=music]){display:none}
+body:not(.settings-window)[data-view=focusPeek] #page{overflow:hidden}
+.focus-preview{padding:2px 5px 5px;display:flex;flex-direction:column;gap:16px}.focus-preview-heading{display:flex;align-items:center;gap:7px;color:#e9be7e;font-size:11px}.focus-preview-heading>.aura-icon{width:17px;height:17px}.focus-preview-heading>button{margin-left:auto;font-size:10px;color:#a9a5b2;padding:5px;border-radius:6px}
+.focus-preview-bottom{display:flex;align-items:center;gap:8px}.focus-preview-bottom #timer{font-size:32px;line-height:1.2;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin-right:auto}.focus-preview .preview-open{padding:8px;font-size:10px;white-space:nowrap}.focus-preview .preview-open .aura-icon{width:12px;height:12px}

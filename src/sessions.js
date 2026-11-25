@@ -18,5 +18,8 @@
   const event=foreground(events);
   return {status:event?.status||'idle',key:event?(event.sessionId||event.id)+':'+event.status:'idle'};
  }
- const exports={list,reaction,compact};if(typeof module!=='undefined')module.exports=exports;else root.AuraSessions=exports;
+ function secondary(summary,focus,now=Date.now()){
+  return summary.mode==='media'&&Number.isFinite(focus?.until)&&focus.until>now?{mode:'focus',until:focus.until}:null;
+ }
+ const exports={list,reaction,compact,secondary};if(typeof module!=='undefined')module.exports=exports;else root.AuraSessions=exports;
 })(globalThis);
