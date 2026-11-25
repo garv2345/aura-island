@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.18
+
+- General → Updates checks public releases, shows download progress, and offers Restart and install after verification.
+- Downloads and installation are explicit; an optional startup check runs once and leaves media and agent activity alone.
+- Update downloads use SHA-512 verification, reject downgrades and prereleases, and never embed publishing credentials.
+- Notes flush before installation. Portable and development copies explain that the Windows installer is required.
+- Public update assets are separate from the private source repository; publishing verifies metadata before making a draft release live.
+
 ## 0.4.17
 
 - Music and a running focus timer appear together as a main pill and a separate countdown bubble.

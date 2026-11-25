@@ -20,3 +20,5 @@
 body:not(.settings-window) #nav .sidebar-brand,body:not(.settings-window) #nav .sidebar-footer{display:none}
 
 .pref-row[data-position-row]{align-items:flex-start;flex-wrap:wrap}.pref-row[data-position-row] .pref-control{max-width:100%;flex:1;min-width:190px}.position-grid{width:100%;max-width:390px}.position-grid .segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.position-grid button{padding:9px 5px!important;white-space:normal}.position-offsets{display:flex;gap:12px;flex-wrap:wrap}.position-offsets label{margin:0;display:flex;flex-direction:column;gap:5px;color:#aaa5b5;font-size:10px}.position-offsets input{width:105px;padding:8px;font-size:12px}
+
+.update-controls{display:flex;align-items:center;gap:12px}.update-controls progress{width:110px;height:6px;accent-color:#cfb7fa}.update-controls progress[hidden]{display:none}.update-controls button{min-width:130px}

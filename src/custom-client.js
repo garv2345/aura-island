@@ -96,7 +96,10 @@
   function refresh(){if(!ctx)return;appearance();widgets();subscribe();ensureLyrics();updateMusic();if(ctx.current()==='guardPrompt')guardTick();}
   async function save(changes,{redraw=true}={}){const top=$('#page').scrollTop;try{await ctx.settings(changes);if(redraw){ctx.render();$('#page').scrollTop=top;}refresh();}catch{ctx.render();$('#page').scrollTop=top;} }
   function value(raw){if(raw==='true')return true;if(raw==='false')return false;if(/^[\d.]+$/.test(raw))return Number(raw);return raw;}
+  function updateUpdater(){const button=$('#auraUpdateButton');if(!button)return;const u=AuraCustomize.updateModel(ctx.state().updateState);button.dataset.action=u.action;button.textContent=u.label;button.disabled=u.disabled;$('#auraUpdateStatus').textContent=u.message;const progress=$('#auraUpdateProgress');progress.hidden=!u.progress;progress.value=u.percent;}
   async function action(name,button){const api=ctx.api;
+    if(name==='update-installer')return api.external('https://github.com/garv2345/aura-island-releases/releases/latest');
+    if(['update-check','update-download','update-install'].includes(name)){const method={'update-check':'updateCheck','update-download':'updateDownload','update-install':'updateInstall'}[name];ctx.state().updateState=await api[method]();updateUpdater();return;}
     if(name==='position-browser')return save({positionAnchor:'top-center',positionX:0,positionY:112,float:false});
     if(name==='position-reset')return save({positionAnchor:'top-center',positionX:0,positionY:0,float:false});
     if(name==='save-bot-name')return save({botName:$('#botName').value});
@@ -117,7 +120,7 @@
   }
   function sound(kind,test=false){if(!ctx||(!p().trafficSounds&&!test)||p().soundVolume===0)return;const freqs={done:[784,1046],waiting:[659,880],error:[220,164],working:[440]};const notes=freqs[kind];if(!notes)return;clearTimeout(audioClose);try{audio||=new AudioContext();audio.resume().catch(()=>{});const now=audio.currentTime,pack=p().soundPack;notes.forEach((freq,i)=>{const osc=audio.createOscillator(),gain=audio.createGain();osc.type=pack==='8bit'?'square':'sine';osc.frequency.value=freq*(pack==='bells'?1.5:1);const start=now+i*.13;gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(p().soundVolume/100*(pack==='soft'?.045:.08),start+.015);gain.gain.exponentialRampToValueAtTime(.0001,start+.32);osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+.34);});audioClose=setTimeout(()=>{audio?.close();audio=null;},1500);}catch{}}
   function guardTick(){clearTimeout(guardTimer);const prompt=ctx.guard();const node=$('#guardCountdown');if(!node||!prompt)return;const seconds=Math.max(0,Math.ceil((prompt.until-Date.now())/1000));node.textContent=seconds?String(seconds):'Ready';const go=$('[data-action=guard-anyway]');if(go)go.disabled=seconds>0;if(seconds)guardTimer=setTimeout(guardTick,250);}
-  function onUpdate(update){if(update.nativeState)onNative(update.nativeState);if(update.signal){sound(update.signal);appearance();}if(update.settings)refresh();if(update.guardPrompt!==undefined)refresh();}
+  function onUpdate(update){if(update.updateState){ctx.state().updateState=update.updateState;updateUpdater();}if(update.nativeState)onNative(update.nativeState);if(update.signal){sound(update.signal);appearance();}if(update.settings)refresh();if(update.guardPrompt!==undefined)refresh();}
   function chatFinished(text){if(p().speakMode==='always'||p().speakMode==='whenTalk'&&voiceUsed)ctx.api.speak({text}).catch(()=>{});voiceUsed=false;}
   function initialize(options){ctx=options;AuraCustomize.init({state:ctx.state(),esc:ctx.esc});
     if(navigator.getBattery)navigator.getBattery().then(b=>{battery=b;const update=()=>{widgets();subscribe();};b.addEventListener('levelchange',update);b.addEventListener('chargingchange',update);update();}).catch(()=>{});

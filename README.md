@@ -16,6 +16,8 @@ A separate C# / WPF / .NET 10 comparison prototype is in [native-wpf](native-wpf
 
 ## Current update
 
+Version 0.4.18 adds **General → Updates**: Check for updates, Download update, then Restart and install. Startup checks are optional and never download or install automatically. Friends on older versions must install 0.4.18 once; later updates arrive through this screen. Public downloads: https://github.com/garv2345/aura-island-releases/releases/latest.
+
 Version 0.4.17 displays a separate focus countdown beside the collapsed music summary while a timer is running. Hover the song for playback controls or the timer bubble for a small timer panel. Quick clicks continue to pass through when collapsed click-through is enabled.
 
 Version 0.4.16 adds a small music hover preview. Hold over the collapsed song summary to control playback; choose **Open player** for lyrics and the full interface, or **Home** for the dashboard. Moving away closes the preview.
@@ -50,7 +52,7 @@ Version 0.4.5 removes the Phone Link panel and its notification reader. While mu
 
 Lyrics and dancing are enabled once when upgrading to 0.4.3. Use the music view’s **Ambient** and **Robot dance** controls to turn effects off; Island settings also controls lyrics and word highlights. Reduced-motion and Light performance mode suppress dancing and ambient movement. Pausing stops dance movement and the background drift. LRCLIB supplies lyrics when available; tracks with only plain lyrics display them without claiming sync. Missing lyrics and track changes clear the previous track’s text. Word timing is estimated from line timestamps and may differ from the singer. LRCLIB receives the current title, artist and duration to find lyrics when lyrics are enabled.
 
-Double-click `Start-Aura.cmd` to launch the installed Aura copy, or the development copy when Aura is not installed. The local 0.4.14 installer and portable executable are in `release-0.4.17`; GitHub release builds use `release`.
+Double-click `Start-Aura.cmd` to launch the installed Aura copy, or the development copy when Aura is not installed. The local 0.4.14 installer and portable executable are in `release-0.4.18`; GitHub release builds use `release`.
 
 Windows 10/11, Node.js 22 or newer, npm and internet for the initial dependency download:
 

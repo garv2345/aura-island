@@ -34,6 +34,7 @@ jobs:
             "$($hash.Hash)  $([IO.Path]::GetFileName($_))"
           } | Set-Content -LiteralPath release/SHA256SUMS.txt
           $assets += (Resolve-Path release/SHA256SUMS.txt).Path
+          $assets += @(Get-ChildItem -LiteralPath release -File | Where-Object { $_.Name -eq 'latest.yml' -or $_.Name -like '*.blockmap' } | Select-Object -ExpandProperty FullName)
           $version = node -p "require('./package.json').version"
           gh release create $env:GITHUB_REF_NAME @assets --draft --verify-tag --generate-notes --title "Aura Island $version"
           if ($LASTEXITCODE -ne 0) { throw 'GitHub release creation failed.' }

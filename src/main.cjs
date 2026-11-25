@@ -16,6 +16,7 @@ const adapters=require('./adapters.cjs');
 const {MediaKeys}=require('./media-keys.cjs');
 const {Alerts,fiveHourWindow}=require('./alerts.cjs');
 const {Approvals}=require('./approvals.cjs');
+const {Updates}=require('./updates.cjs');
 const {captureWindowAt}=require('./screen-context.cjs');
 app.setName('Aura Island');
 // Isolate all demo/project settings from the inspected application's user data.
@@ -49,10 +50,11 @@ const mediaKeys=new MediaKeys();
 const native=new WindowsBridge(onNative);const countedTasks=new Set();
 const nativeSubscriptions=new Map();
 const approvals=new Approvals({onChange:items=>broadcast({approvals:items})});
+const updates=new Updates({version:app.getVersion(),enabled:app.isPackaged&&process.platform==='win32'&&!process.env.PORTABLE_EXECUTABLE_FILE&&!process.env.PORTABLE_EXECUTABLE_DIR&&fs.existsSync(path.join(path.dirname(process.execPath),'Uninstall Aura Island.exe')),onChange:updateState=>broadcast({updateState}),beforeInstall:async()=>{for(const target of [win,settingsWin])if(target&&!target.isDestroyed())await target.webContents.executeJavaScript('window.auraFlushBeforeUpdate()');persist();}});
 function configureNative(){const scopes=[...nativeSubscriptions.values()];native.configure({windows:data.guardEnabled||data.gameMode,media:scopes.some(s=>s.media)||data.mediaInIsland||data.dancing||data.musicColor||data.lyrics,system:scopes.some(s=>s.system)||data.batteryWarning||data.bluetoothBatteryWarning,battery:!!data.bluetoothBatteryWarning});}
 function persist() { fs.mkdirSync(path.dirname(storePath), { recursive: true }); fs.writeFileSync(storePath, JSON.stringify(data, null, 2)); }
 function publicData() { const { sealedKey,sealedClaudeKey,adapterCommands, ...rest } = data; return { ...rest, hasKey: !!sealedKey,hasClaudeKey:!!sealedClaudeKey }; }
-function broadcast(extra = {}) {for(const target of [win,settingsWin])if(target&&!target.isDestroyed())target.webContents.send('aura:update',extra.codexEvent||extra.nativeState?extra:{activities,focus,...extra});}
+function broadcast(extra = {}) {for(const target of [win,settingsWin])if(target&&!target.isDestroyed())target.webContents.send('aura:update',extra.codexEvent||extra.nativeState||extra.updateState?extra:{activities,focus,...extra});}
 function display() { return screen.getAllDisplays().find(d => String(d.id) === String(data.display)) || screen.getPrimaryDisplay(); }
 function position() {
   if (!win||buddyDrag) return;
@@ -74,7 +76,7 @@ function push(event) {if(event.status==='working'&&activities.find(e=>e.id===eve
 function allowed(event) { try{const known=[win,settingsWin].some(w=>w&&!w.isDestroyed()&&w.webContents===event.sender);const url=new URL(event.senderFrame?.url||'');return known&&event.senderFrame===event.sender.mainFrame&&url.protocol==='file:'&&url.pathname===require('node:url').pathToFileURL(path.join(__dirname,'index.html')).pathname;}catch{return false;} }
 function handle(name, fn) { ipcMain.handle('aura:' + name, async (e, p) => { if(!win||win.isDestroyed()||e.sender.isDestroyed())return;if (!allowed(e)) throw new Error('Untrusted window'); return fn(p, e); }); }
 const ps = code => run(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'), ['-NoProfile', '-NonInteractive', '-Command', code], { windowsHide: true, timeout: 12000, maxBuffer: 1024 * 1024 }).then(r => r.stdout.trim());
-handle('state', () => ({ settings: publicData(), activities, approvals:approvals.list(),agentConnection,usageState,focus, clips, clipboardError, files: fileList(), project, version: app.getVersion(), displays: screen.getAllDisplays().map((d, i) => ({ id: String(d.id), name: `Display ${i + 1} · ${d.size.width}×${d.size.height}` })) }));
+handle('state', () => ({ settings: publicData(), activities, approvals:approvals.list(),agentConnection,usageState,focus, clips, clipboardError, files: fileList(), project, version: app.getVersion(), updateState:updates.snapshot(), displays: screen.getAllDisplays().map((d, i) => ({ id: String(d.id), name: `Display ${i + 1} · ${d.size.width}×${d.size.height}` })) }));
 handle('expand',(p,e)=>{
  if(e.sender!==win.webContents)return true;
  if(p&&typeof p==='object'&&p.prepare&&p.open===false){if(Number.isFinite(p.width))collapsedWidth=Math.max(collapsedWidth,Math.round(Math.max(200,Math.min(500,p.width))));if(!expanded)position();return true;}
@@ -95,6 +97,9 @@ handle('interact', (p,e) => {
 handle('hide', () => { win.hide(); });
 handle('quit', () => app.quit());
 handle('restart',()=>{app.relaunch();app.quit();});
+handle('updateCheck',()=>updates.check());
+handle('updateDownload',()=>updates.download());
+handle('updateInstall',()=>updates.install());
 function openSettings(view='settings'){
   if(settingsWin&&!settingsWin.isDestroyed()){settingsWin.show();settingsWin.focus();settingsWin.webContents.send('aura:update',{navigate:view});return;}
   const area=display().workArea;settingsWin=new BrowserWindow({width:Math.min(1120,area.width-40),height:Math.min(800,area.height-40),minWidth:680,minHeight:500,title:'Aura Settings',backgroundColor:'#000000',icon:path.join(__dirname,'icon.png'),autoHideMenuBar:true,titleBarStyle:'hidden',titleBarOverlay:{color:'#000000',symbolColor:'#ffffff',height:32},show:false,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
@@ -184,7 +189,7 @@ function registerShortcuts(proposed=data.shortcuts,strict=false){
   if(strict&&Object.entries(status).some(([id,ok])=>!ok&&proposed[id]!==previous[id])){globalShortcut.unregisterAll();for(const [id,keys]of Object.entries(previous)){try{globalShortcut.register(keys,action(id));}catch{}}throw new Error('That shortcut is invalid or already in use. Your previous shortcuts were kept.');}
   data.shortcutStatus=status;return status;
 }
-function updateTray(){if(!tray)return;tray.setContextMenu(Menu.buildFromTemplate([{label:'Aura Island',enabled:false},{label:'Open the island',accelerator:data.shortcuts.open,click:open},{label:'Tuck away / back',accelerator:data.shortcuts.hide,click:()=>win.isVisible()?win.hide():open()},{label:'Clipboard',accelerator:data.shortcuts.clipboard,click:()=>{open();broadcast({navigate:'clipboard'});}},{label:'Quick note',accelerator:data.shortcuts.note,click:()=>{open();broadcast({navigate:'note'});}},{label:'Settings',click:()=>openSettings()},{type:'separator'},{label:'Start with Windows',type:'checkbox',checked:!!data.startup,enabled:app.isPackaged,click:item=>{data.startup=item.checked;app.setLoginItemSettings({openAtLogin:data.startup});persist();broadcast({settings:publicData()});}},{label:'Safe graphics (restart required)',type:'checkbox',checked:data.safeGraphics,click:item=>{data.safeGraphics=item.checked;persist();broadcast({settings:publicData()});}},{label:'Graphics card settings',click:()=>shell.openExternal('ms-settings:display-advancedgraphics')},{type:'separator'},{label:'Restart',click:()=>{app.relaunch();app.quit();}},{label:'Quit Aura',click:()=>app.quit()}]));}
+function updateTray(){if(!tray)return;tray.setContextMenu(Menu.buildFromTemplate([{label:'Aura Island',enabled:false},{label:'Open the island',accelerator:data.shortcuts.open,click:open},{label:'Tuck away / back',accelerator:data.shortcuts.hide,click:()=>win.isVisible()?win.hide():open()},{label:'Clipboard',accelerator:data.shortcuts.clipboard,click:()=>{open();broadcast({navigate:'clipboard'});}},{label:'Quick note',accelerator:data.shortcuts.note,click:()=>{open();broadcast({navigate:'note'});}},{label:'Settings',click:()=>openSettings()},{type:'separator'},{label:'Start with Windows',type:'checkbox',checked:!!data.startup,enabled:app.isPackaged,click:item=>{data.startup=item.checked;app.setLoginItemSettings({openAtLogin:data.startup});persist();broadcast({settings:publicData()});}},{label:'Safe graphics (restart required)',type:'checkbox',checked:data.safeGraphics,click:item=>{data.safeGraphics=item.checked;persist();broadcast({settings:publicData()});}},{label:'Graphics card settings',click:()=>shell.openExternal('ms-settings:display-advancedgraphics')},{type:'separator'},{label:'Check for updates',click:()=>{openSettings('settings');updates.check();}},{label:'Restart',click:()=>{app.relaunch();app.quit();}},{label:'Quit Aura',click:()=>app.quit()}]));}
 handle('nativeSubscribe',(p,e)=>{nativeSubscriptions.set(e.sender.id,{media:!!p?.media,system:!!p?.system});configureNative();return nativeState;});
 handle('systemSettings',p=>{const routes={wifi:'ms-settings:network-wifi',bluetooth:'ms-settings:bluetooth',graphics:'ms-settings:display-advancedgraphics',notifications:'ms-settings:notifications'};if(routes[p])return shell.openExternal(routes[p]);});
 handle('customAppAdd',async p=>{if(data.customApps.length>=4)throw new Error('The island holds up to four custom apps.');const name=String(p?.name||'').trim().slice(0,30);if(!name)throw new Error('Give your shortcut a name.');let item={id:crypto.randomUUID(),name};if(p.program){const r=await dialog.showOpenDialog(win,{title:'Choose a program',filters:[{name:'Windows program',extensions:['exe','lnk']}],properties:['openFile']});if(r.canceled)return publicData();item.path=r.filePaths[0];}else{const url=new URL(String(p.url||''));if(url.protocol!=='https:')throw new Error('Use an https website address.');item.url=url.href;}data.customApps.push(item);persist();broadcast({settings:publicData()});return publicData();});
@@ -383,10 +388,11 @@ function create() {
   scheduleClipboard();
   configureNative();scheduleUsage();mediaKeys.start().catch(()=>{});
   powerMonitor.on('resume', position);
+  if(!smoke&&!process.argv.includes('--smoke-profile'))updates.scheduleStartup(()=>!!data.checkUpdatesOnStartup);
 }
 app.on('second-instance', () => win && open());
 app.on('before-quit',()=>{quitting=true;});
 app.whenReady().then(create);
-app.on('will-quit', () => { clearTimeout(usageTimer);approvals.close();mediaKeys.close();native.stop();voiceChild?.kill();codex.stop();globalShortcut.unregisterAll(); server?.close(); demoTimers.forEach(clearTimeout); });
+app.on('will-quit', () => { updates.dispose();clearTimeout(usageTimer);approvals.close();mediaKeys.close();native.stop();voiceChild?.kill();codex.stop();globalShortcut.unregisterAll(); server?.close(); demoTimers.forEach(clearTimeout); });
 app.on('window-all-closed', () => app.quit());
 }
