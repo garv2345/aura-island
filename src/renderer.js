@@ -11,27 +11,34 @@ let state = { settings: {}, activities: [], clips: [] }, current = 'home', isOpe
 if(settingsMode){isOpen=true;current=new URLSearchParams(location.search).get('view')||'settings';document.body.classList.add('settings-window');document.querySelector('#island').classList.add('open');}
 const tabs = [['home','⌂  Home'],['connect','⌁  Connections'],['ai','◌  AI & Chat'],['chat','◌  Chat'],['apps','▦  Apps'],['tools','▦  Utilities'],['robo','··  Robo'],['wardrobe','♛  Wardrobe'],['account','♙  Account'],['settings','⚙  General'],['notifications','♧  Notifications'],['island','▰  Island'],['guard','◇  Focus guard'],['project','⌘  Project'],['about','○  About']];
 const page = $('#page');
-let reclaimTimer, clockTimer, systemTimer, heartbeatTimer, revealTimer, hover = false, pageReleased = false, lastMoodEvent = '', lastClock = '', chatDraft = '', approvalMarkup = '', approvalHoverLock = false;
+let reclaimTimer, clockTimer, systemTimer, heartbeatTimer, expansionRequest = 0, hover = false, pageReleased = false, lastMoodEvent = '', lastClock = '', chatDraft = '', approvalMarkup = '', approvalHoverLock = false;
 const settingsViews=new Set(['connect','ai','apps','robo','wardrobe','account','settings','notifications','island','guard','eventSetup','about','project']);
 function islandLayout(){return {width:740,height:current==='home'?158+(quickMenu||volumeMenu?52:0)+(state.approvals?.length?174:0):current==='chat'?452:current==='music'?500:current==='tools'?340:430};}
-function resizeIsland(opening=false){
+function motionOptions(){return {response:state.settings.animationSpeed==='fast'?.3:.44,fps:state.settings.performance==='light'?30:state.settings.performance==='max'?0:60,damping:.82,immediate:matchMedia('(prefers-reduced-motion: reduce)').matches||state.settings.appAnimations===false};}
+function resizeIsland(){
   if(settingsMode||!isOpen)return;
   const layout=islandLayout();document.body.dataset.view=current;
   document.documentElement.style.setProperty('--island-page-height',(layout.height-12)+'px');
+  document.documentElement.style.setProperty('--island-content-width',layout.width+'px');
   api.expand({open:true,width:layout.width+24,height:layout.height+64});
-  const options={response:state.settings.animationSpeed==='fast'?.24:.34,fps:state.settings.performance==='light'?30:state.settings.performance==='max'?0:60,damping:.83,immediate:matchMedia('(prefers-reduced-motion: reduce)').matches};
-  clearTimeout(revealTimer);
-  motion.set({width:layout.width,height:opening&&!options.immediate?0:layout.height,radius:22},options);
-  if(opening&&!options.immediate)revealTimer=setTimeout(()=>{if(isOpen)motion.set({height:layout.height},options);},90);
+  motion.set({width:layout.width,height:layout.height,radius:26,openness:1},motionOptions());
 }
 let selectedSession='',quickMenu=false,volumeMenu=false;
 function currentActivity(){const sessions=AuraSessions.list(state.activities);return sessions.find(e=>(e.sessionId||e.id)===selectedSession)||sessions[0];}
 let codexConnection={checked:false},chatOutcome='',streamTimer,streamText='';
-const motion = AuraMotion.create({width:176,height:0,radius:24}, values => {
+const motion = AuraMotion.create({width:176,height:0,radius:24,openness:0}, values => {
   $('#island').style.width = values.width.toFixed(2)+'px';
   $('#island').style.borderRadius = values.radius.toFixed(2)+'px';
   $('#workspace').style.height = Math.max(0,values.height).toFixed(2)+'px';
-}, () => { if (!isOpen) api.expand({open:false,width:compactWidth()+24}); });
+  const progress=Math.max(0,Math.min(1,values.openness)), reveal=Math.max(0,Math.min(1,(progress-.18)/.72));
+  const opacity=reveal*reveal*(3-2*reveal);
+  $('#island').style.setProperty('--content-reveal',opacity.toFixed(4));
+  $('#island').style.setProperty('--content-offset',((1-opacity)*8).toFixed(2)+'px');
+  $('#island').style.setProperty('--bar-height',(48-4*progress).toFixed(2)+'px');
+}, () => {
+  if(!isOpen){$('#island').classList.remove('open');$('#island').dataset.transition='closed';api.expand({open:false,width:compactWidth()+24});}
+  else $('#island').dataset.transition='open';
+});
 $('#island').style.width = '176px';
 function compactSummary(){return AuraSessions.compact(state.activities,{busy,approval:!!state.approvals?.length,media:state.settings.mediaInIsland===false?null:AuraCustomizationClient.media()});}
 function compactWidth() {const summary=compactSummary();if(summary.mode==='approval')return 408;return summary.mode==='media'||summary.mode==='thinking'||['working','waiting','done','error'].includes(summary.activity?.status)?360:[state.settings.leftWidget,state.settings.rightWidget].some(v=>v&&v!=='nothing')?320:176;}
@@ -58,13 +65,17 @@ function empty(symbol, title, text) { return `<div class="empty"><div class="sym
 function theme() { const t = {noir:['#fff','255,255,255'],violet: ['#bba0ff','187,160,255'], mint: ['#9ddfc8','157,223,200'], amber: ['#e9c58e','233,197,142'] }[state.settings.theme] || ['#fff','255,255,255']; document.documentElement.style.setProperty('--accent',t[0]); document.documentElement.style.setProperty('--accent-rgb',t[1]);document.body.dataset.theme=state.settings.theme;document.body.dataset.bot=state.settings.botStyle||'eyes';const [vertical,horizontal]=(state.settings.positionAnchor||'top-center').split('-');document.body.dataset.dockVertical=vertical;document.body.dataset.dockHorizontal=horizontal;document.body.dataset.attached=String(!state.settings.float&&vertical==='top'&&!state.settings.positionY);AuraRobo.configure(state.settings);AuraCustomizationClient.appearance();scheduleSystem();scheduleClock();$('#compactText strong').textContent=state.settings.botName||'Aura'; }
 async function expand(on) {
   if(settingsMode){if(!on)api.closeSettings();return;}
-  clearTimeout(leaveTimer);clearTimeout(revealTimer);
+  clearTimeout(leaveTimer);
   if (on === isOpen) return;
   clearTimeout(reclaimTimer);
   isOpen = on;
-  if (on) { const layout=islandLayout();await api.expand({open:true,width:layout.width+24,height:layout.height+64}); if (!isOpen) return; if(pageReleased) { pageReleased = false; render(); } AuraRobo.wake(); }
-  $('#island').classList.toggle('open',on);
-  if(on)resizeIsland(true);else motion.set({width:compactWidth(),height:0,radius:24},{response:state.settings.animationSpeed==='fast'?.24:.32,fps:state.settings.performance==='light'?30:state.settings.performance==='max'?0:60,damping:1,immediate:matchMedia('(prefers-reduced-motion: reduce)').matches});
+  const request=++expansionRequest;
+  if (on) { const layout=islandLayout();await api.expand({open:true,width:layout.width+24,height:layout.height+64}); if (!isOpen||request!==expansionRequest) return; if(pageReleased) { pageReleased = false; render(); } AuraRobo.wake(); }
+  $('#island').dataset.transition=on?'opening':'closing';
+  if(on)$('#island').classList.add('open');
+  $('#workspace').inert=!on;
+  $('#islandActions').inert=!on;
+  if(on)resizeIsland();else motion.set({width:compactWidth(),height:0,radius:24,openness:0},{...motionOptions(),damping:.9});
   scheduleSystem();
   AuraCustomizationClient.refresh();
   if (!on) reclaimTimer=setTimeout(releasePage,8000);
@@ -94,7 +105,7 @@ function updateBar(force=false) {
 function sidebarView(){
   const groups=[['WORKSPACE',['home','connect','ai','chat','apps','tools','project']],['ROBO',['robo','wardrobe']],['SETTINGS',['account','settings','notifications','island','guard','about']]];
   const item=id=>{const entry=tabs.find(tab=>tab[0]===id);return `<button data-view="${id}" class="${current===id?'active':''}" ${current===id?'aria-current="page"':''}>${icon(id)}<span>${navLabel(id,entry[1]).replace(/^\S+\s{2}/u,'')}</span></button>`;};
-  return `<div class="sidebar-brand"><span class="sidebar-brand-icon">${icon('island')}</span><span><strong>Aura Island</strong><small>Settings & workspace</small></span><b>v${esc(state.version||'0.4.14')}</b></div><div class="sidebar-scroll">${groups.map(([label,ids])=>`<section class="sidebar-group"><h2>${label}</h2>${ids.map(item).join('')}</section>`).join('')}${(state.settings.customApps||[]).length?`<section class="sidebar-group"><h2>YOUR SHORTCUTS</h2>${state.settings.customApps.map(app=>`<button data-open-custom="${app.id}">↗ <span>${esc(app.name)}</span></button>`).join('')}</section>`:''}</div><div class="sidebar-footer"><button data-view="robo" class="sidebar-profile"><span class="robo-character" data-robo role="img"></span><span><strong>${esc(state.settings.botName||'Aura')}</strong><small>${Number(state.settings.progress?.tasks)||0} tasks completed</small></span></button><button data-view="island" class="sidebar-appearance" title="Appearance" aria-label="Appearance">${icon('settings')}</button></div>`;
+  return `<div class="sidebar-brand"><span class="sidebar-brand-icon">${icon('island')}</span><span><strong>Aura Island</strong><small>Settings & workspace</small></span><b>v${esc(state.version||'0.4.15')}</b></div><div class="sidebar-scroll">${groups.map(([label,ids])=>`<section class="sidebar-group"><h2>${label}</h2>${ids.map(item).join('')}</section>`).join('')}${(state.settings.customApps||[]).length?`<section class="sidebar-group"><h2>YOUR SHORTCUTS</h2>${state.settings.customApps.map(app=>`<button data-open-custom="${app.id}">↗ <span>${esc(app.name)}</span></button>`).join('')}</section>`:''}</div><div class="sidebar-footer"><button data-view="robo" class="sidebar-profile"><span class="robo-character" data-robo role="img"></span><span><strong>${esc(state.settings.botName||'Aura')}</strong><small>${Number(state.settings.progress?.tasks)||0} tasks completed</small></span></button><button data-view="island" class="sidebar-appearance" title="Appearance" aria-label="Appearance">${icon('settings')}</button></div>`;
 }
 function render() {
   for(const b of document.querySelectorAll('#islandActions [data-view]')){if(b.dataset.view===current)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}

@@ -51,3 +51,9 @@ body:not(.settings-window) .open #fold{height:29px;margin-left:0;flex:none}
 .robo-section-nav button{padding:8px 13px;font-size:11px;border-radius:7px;color:#aaa5b5;white-space:nowrap}
 .robo-section-nav button:hover,.robo-section-nav button[aria-current=true]{background:#ffffff12;color:#fff}
 .robo-section{scroll-margin-top:58px}.robo-section>.pref-section{padding-top:2px}
+
+/* One spring owns the shell and reveal. Keep text at its final width while clipped. */
+body:not(.settings-window) #island #workspace{width:var(--island-content-width,740px);position:relative;left:50%;transform:translateX(-50%) translateY(var(--content-offset,8px));opacity:var(--content-reveal,0);transition:none}
+body:not(.settings-window) #island #bar{height:var(--bar-height,48px)}
+body:not(.settings-window) .open #bar{width:var(--island-content-width,740px);position:relative;left:50%;transform:translateX(-50%);opacity:var(--content-reveal,0)}
+body:not(.settings-window) #island[data-transition=closing] #workspace,body:not(.settings-window) #island[data-transition=closing] #bar{pointer-events:none}

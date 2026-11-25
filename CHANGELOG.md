@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.15
+
+- Hover expansion and collapse use one continuous, interruptible spring instead of a delayed width/height sequence.
+- Content keeps its full layout width, revealing with the shell instead of wrapping and jumping.
+- Closing retains the expanded layout until settled; navigation fades and becomes inert during collapse.
+- Reduced motion and disabled app animations settle immediately; docking, hover safety and click-through remain intact.
+
 ## 0.4.14
 
 - Island → Position adds nine docking points, X/Y offsets, 10-pixel nudges, Below browser tabs and Reset position.
