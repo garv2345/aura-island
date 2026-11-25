@@ -57,3 +57,18 @@ body:not(.settings-window) #island #workspace{width:var(--island-content-width,7
 body:not(.settings-window) #island #bar{height:var(--bar-height,48px)}
 body:not(.settings-window) .open #bar{width:var(--island-content-width,740px);position:relative;left:50%;transform:translateX(-50%);opacity:var(--content-reveal,0)}
 body:not(.settings-window) #island[data-transition=closing] #workspace,body:not(.settings-window) #island[data-transition=closing] #bar{pointer-events:none}
+
+/* Small, purpose-built hover player; full lyrics stay in the explicit Music view. */
+body:not(.settings-window)[data-view=peek] #islandActions .island-nav-primary button:not([data-view=home]):not([data-view=music]){display:none}
+body:not(.settings-window)[data-view=peek] #page{overflow:hidden}
+.music-preview{padding:2px 5px 5px;display:flex;flex-direction:column;gap:14px}
+.preview-track{display:flex;align-items:center;gap:12px;min-width:0}
+.preview-player{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;background:#ffffff0d;color:#c8c2db}
+.preview-player .aura-icon{width:26px;height:26px}.preview-player.spotify{color:#72df8b}
+.preview-track>div{min-width:0}.preview-track h2{font-size:15px;line-height:1.4;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview-track p{font-size:11px;color:#a19da9;line-height:1.5;margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.preview-transport{display:flex;align-items:center;gap:12px}.preview-transport button{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#ffffff09}
+.preview-transport button[data-media=play]{background:#fff;color:#101014}.preview-transport .aura-icon{width:17px;height:17px}
+.preview-open{display:flex;align-items:center;gap:7px;border-radius:9px;padding:8px 10px;background:#ffffff09;font-size:11px}.preview-open .aura-icon{width:13px;height:13px}
+.preview-transport button:hover,.preview-open:hover{box-shadow:inset 0 0 0 1px #ffffff55}.music-preview button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}

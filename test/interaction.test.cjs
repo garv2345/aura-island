@@ -5,7 +5,7 @@ function fixture(){
   const nodes=new Map(),handlers={},timers=new Map(),delays=[];let next=0;
   const node=id=>{if(!nodes.has(id))nodes.set(id,{dataset:{},textContent:'',classList:{toggle(){}},set innerHTML(value){this.html=value;this.button={};},get innerHTML(){return this.html;}});return nodes.get(id);};
   const context=vm.createContext({state:{settings:{openOnHover:true},activities:[],approvals:[]},hover:false,approvalHoverLock:false,approvalMarkup:'',leaveTimer:null,settingsMode:false,isOpen:false,current:'home',busy:false,chatOutcome:'',lastMoodEvent:'',expansions:0,
-    document:{querySelector:node},$:node,esc:String,api:{expand(){}},AuraSessions:require('../src/sessions.js'),currentActivity:()=>null,compactWidth:()=>408,motion:{set(){}},AuraBuddy:{active:()=>false},AuraRobo:{wake(){},setActivity(){}},AuraCustomizationClient:{appearance(){},media:()=>({})},reportInteraction(){},expand(){context.expansions++;},
+    document:{querySelector:node},$:node,esc:String,api:{expand(){}},AuraSessions:require('../src/sessions.js'),currentActivity:()=>null,compactWidth:()=>408,motion:{set(){}},AuraBuddy:{active:()=>false},AuraRobo:{wake(){},setActivity(){}},AuraCustomizationClient:{appearance(){},media:()=>({})},reportInteraction(){},expand(){context.expansions++;},openHover(){context.expansions++;},
     island:{addEventListener:(name,handler)=>handlers[name]=handler},setTimeout:(handler,delay)=>{delays.push(delay);timers.set(++next,handler);return next;},clearTimeout:id=>timers.delete(id)});
   vm.runInContext(source.slice(source.indexOf('function compactSummary('),source.indexOf('function releasePage(')),context);
   vm.runInContext(source.slice(source.indexOf('function updateBar('),source.indexOf('\nfunction render()')),context);

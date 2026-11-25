@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.16
+
+- Hovering over the current music summary opens a small player with title, artist and previous/play-pause/next controls.
+- Open player reveals the full music and lyrics panel; Home opens the dashboard explicitly.
+- The preview receives live media updates, closes on pointer leave, and yields to active work or permissions.
+- Existing hover delays, click-through, docking and reduced-motion behavior are retained.
+
 ## 0.4.15
 
 - Hover expansion and collapse use one continuous, interruptible spring instead of a delayed width/height sequence.
