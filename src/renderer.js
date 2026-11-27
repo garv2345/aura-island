@@ -102,12 +102,12 @@ function updateBar(force=false) {
   const secondary=AuraSessions.secondary(summary,state.focus),secondaryKind=secondary?'focus':'',secondaryChanged=$('#island').dataset.secondary!==secondaryKind;
   $('#island').dataset.secondary=secondaryKind;
   $('#secondaryActivity').hidden=!secondary;
-  if(!settingsMode&&isOpen&&(['peek','focusPeek'].includes(current)&&!showMedia||current==='focusPeek'&&!secondary))expand(false);
+  if(!settingsMode&&isOpen&&(current==='peek'&&!showMedia||current==='focusPeek'&&(!(state.focus?.until>Date.now())||['approval','thinking'].includes(summary.mode)||summary.mode==='activity'&&['working','waiting'].includes(latest?.status))))expand(false);
   $('#island').dataset.compact=summary.mode;
   $('#island').dataset.signal=showMedia?'media':request?'waiting':latest?.status||'idle';
   let text=busy?(state.settings.chatProvider==='codex'?'Codex':state.settings.chatProvider==='claude'?'Claude':'Aura')+' is thinking…':latest?`${latest.demo?'DEMO · ':''}${latest.agent} · ${{working:'Working',waiting:'Needs you',done:'Done',error:'Needs attention',idle:'Ready'}[latest.status]||latest.status}`:'A little space for your big ideas';
   const title=showMedia?summary.media.title.trim():state.settings.botName||'Aura';
-  if(showMedia)text=[summary.media.artist,summary.media.playing?'Playing':'Paused'].filter(Boolean).join(' · ');
+  if(showMedia)text=[summary.media.artist,summary.media.suspended?'Open to refresh':summary.media.playing?'Playing':'Paused'].filter(Boolean).join(' · ');
   if($('#compactText strong').textContent!==title)$('#compactText strong').textContent=title;
   $('#compactText').title=showMedia?[title,summary.media.artist].filter(Boolean).join(' · '):text;
   if($('#statusText').textContent!==text)$('#statusText').textContent=text;
@@ -120,7 +120,7 @@ function updateBar(force=false) {
 function sidebarView(){
   const groups=[['WORKSPACE',['home','connect','ai','chat','apps','tools','project']],['ROBO',['robo','wardrobe']],['SETTINGS',['account','settings','notifications','island','guard','about']]];
   const item=id=>{const entry=tabs.find(tab=>tab[0]===id);return `<button data-view="${id}" class="${current===id?'active':''}" ${current===id?'aria-current="page"':''}>${icon(id)}<span>${navLabel(id,entry[1]).replace(/^\S+\s{2}/u,'')}</span></button>`;};
-  return `<div class="sidebar-brand"><span class="sidebar-brand-icon">${icon('island')}</span><span><strong>Aura Island</strong><small>Settings & workspace</small></span><b>v${esc(state.version||'0.4.18')}</b></div><div class="sidebar-scroll">${groups.map(([label,ids])=>`<section class="sidebar-group"><h2>${label}</h2>${ids.map(item).join('')}</section>`).join('')}${(state.settings.customApps||[]).length?`<section class="sidebar-group"><h2>YOUR SHORTCUTS</h2>${state.settings.customApps.map(app=>`<button data-open-custom="${app.id}">↗ <span>${esc(app.name)}</span></button>`).join('')}</section>`:''}</div><div class="sidebar-footer"><button data-view="robo" class="sidebar-profile"><span class="robo-character" data-robo role="img"></span><span><strong>${esc(state.settings.botName||'Aura')}</strong><small>${Number(state.settings.progress?.tasks)||0} tasks completed</small></span></button><button data-view="island" class="sidebar-appearance" title="Appearance" aria-label="Appearance">${icon('settings')}</button></div>`;
+  return `<div class="sidebar-brand"><span class="sidebar-brand-icon">${icon('island')}</span><span><strong>Aura Island</strong><small>Settings & workspace</small></span><b>v${esc(state.version||'0.4.19')}</b></div><div class="sidebar-scroll">${groups.map(([label,ids])=>`<section class="sidebar-group"><h2>${label}</h2>${ids.map(item).join('')}</section>`).join('')}${(state.settings.customApps||[]).length?`<section class="sidebar-group"><h2>YOUR SHORTCUTS</h2>${state.settings.customApps.map(app=>`<button data-open-custom="${app.id}">↗ <span>${esc(app.name)}</span></button>`).join('')}</section>`:''}</div><div class="sidebar-footer"><button data-view="robo" class="sidebar-profile"><span class="robo-character" data-robo role="img"></span><span><strong>${esc(state.settings.botName||'Aura')}</strong><small>${Number(state.settings.progress?.tasks)||0} tasks completed</small></span></button><button data-view="island" class="sidebar-appearance" title="Appearance" aria-label="Appearance">${icon('settings')}</button></div>`;
 }
 function render() {
   for(const b of document.querySelectorAll('#islandActions [data-view]')){if(b.dataset.view===current)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}

@@ -93,6 +93,8 @@ An experimental **C# / WPF / .NET 10** comparison prototype is available in [nat
 
 ## Privacy and resource use
 
+**General → Background RAM → Memory Saver** releases the Windows monitoring helper while Aura is collapsed or hidden. Open Aura to refresh music and system information. Automatic battery alerts, Focus guard, game detection and account-usage polling pause while collapsed; agent alerts and focus timers remain available. Choose **Live** for continuous automatic updates. Electron retains a resident baseline in both modes.
+
 - Notes, agenda, and settings are stored locally under **%APPDATA%\Aura-Island**. Clipboard history is opt-in and held in memory.
 - Account credentials are managed locally; API keys use Electron safeStorage. Aura maintains a separate Codex home.
 - Submitted chat context goes to the selected AI service. When enabled, lyrics requests send track metadata to LRCLIB; weather uses Open-Meteo. Update checks contact the public GitHub release feed.

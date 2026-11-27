@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.19
+
+- General → Background RAM offers Live and Memory Saver modes. Live remains the default.
+- Memory Saver releases the Windows monitoring helper while collapsed/hidden and resumes it when the island or settings opens. Agent hooks, focus countdowns and explicit media controls remain available.
+- Automatic media/system refresh, battery alerts, Focus guard, game detection and quota polling pause while collapsed. Cached songs say Open to refresh rather than claiming live playback.
+- Late frames from a stopped Windows helper are ignored. No artificial heap limit or working-set trimming is used.
+
 ## 0.4.18
 
 - General → Updates checks public releases, shows download progress, and offers Restart and install after verification.

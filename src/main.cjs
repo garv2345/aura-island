@@ -17,6 +17,7 @@ const {MediaKeys}=require('./media-keys.cjs');
 const {Alerts,fiveHourWindow}=require('./alerts.cjs');
 const {Approvals}=require('./approvals.cjs');
 const {Updates}=require('./updates.cjs');
+const backgroundPolicy=require('./background-policy.cjs');
 const {captureWindowAt}=require('./screen-context.cjs');
 app.setName('Aura Island');
 // Isolate all demo/project settings from the inspected application's user data.
@@ -51,7 +52,17 @@ const native=new WindowsBridge(onNative);const countedTasks=new Set();
 const nativeSubscriptions=new Map();
 const approvals=new Approvals({onChange:items=>broadcast({approvals:items})});
 const updates=new Updates({version:app.getVersion(),enabled:app.isPackaged&&process.platform==='win32'&&!process.env.PORTABLE_EXECUTABLE_FILE&&!process.env.PORTABLE_EXECUTABLE_DIR&&fs.existsSync(path.join(path.dirname(process.execPath),'Uninstall Aura Island.exe')),onChange:updateState=>broadcast({updateState}),beforeInstall:async()=>{for(const target of [win,settingsWin])if(target&&!target.isDestroyed())await target.webContents.executeJavaScript('window.auraFlushBeforeUpdate()');persist();}});
-function configureNative(){const scopes=[...nativeSubscriptions.values()];native.configure({windows:data.guardEnabled||data.gameMode,media:scopes.some(s=>s.media)||data.mediaInIsland||data.dancing||data.musicColor||data.lyrics,system:scopes.some(s=>s.system)||data.batteryWarning||data.bluetoothBatteryWarning,battery:!!data.bluetoothBatteryWarning});}
+let lastBackgroundPolicy='';
+function backgroundActive(){return !!((win&&!win.isDestroyed()&&win.isVisible()&&expanded)||(settingsWin&&!settingsWin.isDestroyed()&&settingsWin.isVisible())||buddyDrag||guardPrompt);}
+function configureNative(){
+ if(quitting){native.stop();return;}
+ const active=backgroundActive(),plan=backgroundPolicy.policy(data,[...nativeSubscriptions.values()],active);
+ native.configure(plan.flags);
+ if(plan.paused&&!nativeState.media?.suspended)onNative({media:{...(nativeState.media||{}),available:nativeState.media?.available!==false,playing:false,suspended:true}});
+ const key=(data.backgroundMode||'live')+':'+active;
+ if(key!==lastBackgroundPolicy){lastBackgroundPolicy=key;scheduleUsage();}
+}
+
 function persist() { fs.mkdirSync(path.dirname(storePath), { recursive: true }); fs.writeFileSync(storePath, JSON.stringify(data, null, 2)); }
 function publicData() { const { sealedKey,sealedClaudeKey,adapterCommands, ...rest } = data; return { ...rest, hasKey: !!sealedKey,hasClaudeKey:!!sealedClaudeKey }; }
 function broadcast(extra = {}) {for(const target of [win,settingsWin])if(target&&!target.isDestroyed())target.webContents.send('aura:update',extra.codexEvent||extra.nativeState||extra.updateState?extra:{activities,focus,...extra});}
@@ -67,7 +78,7 @@ function position() {
 function enforceCollapsedPassThrough(){
   if(data.clickThroughCollapsed&&!expanded&&!approvals.list().length){clearTimeout(heartbeatTimer);interactive=false;win.setIgnoreMouseEvents(true,{forward:true});}
 }
-function open() {clearTimeout(gameTimer);explicitOpenUntil=Date.now()+60000;gameHidden=false; expanded = true; position(); win.show(); win.focus(); broadcast({ open: true }); }
+function open() {clearTimeout(gameTimer);explicitOpenUntil=Date.now()+60000;gameHidden=false; expanded = true; position();configureNative(); win.show(); win.focus(); broadcast({ open: true }); }
 function notify(title,body,kind='done'){const preference={done:'notifyDone',waiting:'notifyQuestion',error:'notifyError',focus:'notifyFocus'}[kind];if(data.notifications&&(!preference||data[preference])&&Notification.isSupported())new Notification({title,body:String(body||'').slice(0,240)}).show();}
 function push(event) {if(event.status==='working'&&activities.find(e=>e.id===event.id)?.status==='done')countedTasks.delete(event.id); activities = [event, ...activities.filter(e => e.id !== event.id)].slice(0, 40);
   if(event.status==='done'&&event.countsTask!==false&&!event.demo&&!countedTasks.has(event.id)){countedTasks.add(event.id);if(countedTasks.size>200)countedTasks.delete(countedTasks.values().next().value);data.progress.tasks++;data.progress.lastFedAt=Date.now();persist();}
@@ -85,7 +96,7 @@ handle('expand',(p,e)=>{
   if(expanded){if(Number.isFinite(p.width))expandedWidth=Math.round(Math.max(424,Math.min(860,p.width)));if(Number.isFinite(p.height))expandedHeight=Math.round(Math.max(64,Math.min(610,p.height)));}
   else if(Number.isFinite(p.width))collapsedWidth=Math.round(Math.max(200,Math.min(500,p.width)));
  }
- position();return true;
+ position();configureNative();return true;
 });
 handle('interact', (p,e) => {
   if(e.sender!==win.webContents||buddyDrag)return;
@@ -103,7 +114,7 @@ handle('updateInstall',()=>updates.install());
 function openSettings(view='settings'){
   if(settingsWin&&!settingsWin.isDestroyed()){settingsWin.show();settingsWin.focus();settingsWin.webContents.send('aura:update',{navigate:view});return;}
   const area=display().workArea;settingsWin=new BrowserWindow({width:Math.min(1120,area.width-40),height:Math.min(800,area.height-40),minWidth:680,minHeight:500,title:'Aura Settings',backgroundColor:'#000000',icon:path.join(__dirname,'icon.png'),autoHideMenuBar:true,titleBarStyle:'hidden',titleBarOverlay:{color:'#000000',symbolColor:'#ffffff',height:32},show:false,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
-  const id=settingsWin.webContents.id;settingsWin.webContents.setWindowOpenHandler(()=>({action:'deny'}));settingsWin.webContents.on('will-navigate',e=>e.preventDefault());settingsWin.loadFile(path.join(__dirname,'index.html'),{query:{settings:'1',view}});settingsWin.once('ready-to-show',()=>settingsWin?.show());settingsWin.on('closed',()=>{nativeSubscriptions.delete(id);configureNative();settingsWin=null;});
+  const id=settingsWin.webContents.id;settingsWin.webContents.setWindowOpenHandler(()=>({action:'deny'}));settingsWin.webContents.on('will-navigate',e=>e.preventDefault());settingsWin.loadFile(path.join(__dirname,'index.html'),{query:{settings:'1',view}});settingsWin.on('show',()=>setImmediate(configureNative));settingsWin.on('hide',()=>setImmediate(configureNative));settingsWin.once('ready-to-show',()=>settingsWin?.show());settingsWin.webContents.once('did-finish-load',()=>{if(settingsWin&&!settingsWin.isDestroyed())settingsWin.show();});settingsWin.on('closed',()=>{nativeSubscriptions.delete(id);configureNative();settingsWin=null;});
 }
 handle('openSettings',view=>{openSettings(typeof view==='string'?view:'settings');return true;});
 handle('closeSettings',()=>settingsWin?.close());
@@ -160,7 +171,7 @@ async function refreshUsage(){
   if(usagePending)return usagePending;
   usagePending=(async()=>{try{const result=await codex.rateLimits();const window=fiveHourWindow(result);usageState={status:!result.available?'sign-in':window?'ready':'unsupported',window,message:result.reason||null};const alert=data.notifications?alerts.usage(result,data.usageWarning):null;if(alert)notify(alert.title,alert.body,'usage');}catch{usageState={status:'unavailable',window:null,message:'Usage information is unavailable. Try again later.'};}finally{usagePending=null;broadcast({usageState});}return usageState;})();return usagePending;
 }
-function scheduleUsage(){clearTimeout(usageTimer);if(smoke||!data.usageWarning)return;usageTimer=setTimeout(async()=>{if(fs.existsSync(path.join(codex.home,'auth.json')))await refreshUsage();scheduleUsage();},300000);usageTimer.unref?.();}
+function scheduleUsage(){clearTimeout(usageTimer);if(smoke||!data.usageWarning||data.backgroundMode==='onDemand'&&!backgroundActive())return;usageTimer=setTimeout(async()=>{if(fs.existsSync(path.join(codex.home,'auth.json')))await refreshUsage();scheduleUsage();},300000);usageTimer.unref?.();}
 handle('usageRefresh',()=>refreshUsage());
 handle('notify', p => { notify('Aura Island', String(p)); return true; });
 handle('focus', p => { clearTimeout(focusTimer);if (p?.stop) focus = null; else {data.progress.focused=true;persist(); focus = { until: Date.now() + clamp(p?.minutes, 1, 180) * 60000, minutes: clamp(p?.minutes, 1, 180) };focusTimer=setTimeout(()=>{focus=null;notify('Focus complete','Time for a well-earned break.','focus');broadcast({signal:'done'});},focus.until-Date.now());} broadcast(); return focus; });
@@ -298,6 +309,7 @@ function receiver() {
 }
 function create() {
   win = new BrowserWindow({ width: 860, height: 88, frame: false, transparent: true, backgroundColor: '#00000000', resizable: false, maximizable: false, fullscreenable: false, skipTaskbar: true, show: false, hasShadow: false, alwaysOnTop: true, webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  win.on('show',()=>setImmediate(configureNative));win.on('hide',()=>setImmediate(configureNative));
   win.setAlwaysOnTop(true, 'pop-up-menu'); win.setIgnoreMouseEvents(true, { forward: true });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', e => e.preventDefault());

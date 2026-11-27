@@ -58,3 +58,21 @@ node scripts/benchmark-media.cjs
 ```
 
 Run one isolated Electron audit at a time. The memory audit and profile script do not capture the screen. Older visual audit scripts have separate screenshot behavior and are not part of these commands.
+
+
+## Background Memory Saver (0.4.19)
+
+Open **General → Background RAM → Memory Saver** to release the Windows monitoring helper while Aura is collapsed or hidden. Opening the island or its settings resumes monitoring. **Live** remains the default for continuous automatic media and system updates.
+
+Memory Saver pauses automatic media/system refresh, battery alerts, Focus guard, game detection and background account-usage polling while collapsed. Cached songs display **Open to refresh** and do not claim current playback. Agent hook events, permission buttons, focus countdowns and the visible island remain available. Active AI work is not terminated; the existing AI idle timeout remains in effect.
+
+Measured on 28 November 2026 with scripts/background-memory-profile.cjs: one isolated profile, real Windows and media-key helpers, 20 seconds collapsed in each mode. No screen captures, personal account credentials, forced garbage collection or working-set trimming were used.
+
+| Total private committed memory, including helpers | Live | Memory Saver |
+| --- | ---: | ---: |
+| One local run | 308.0 MiB | 236.0 MiB |
+| Windows monitoring helper resident | Yes | No |
+
+The measured reduction was **72.0 MiB (about 23%)** in this run. The terminated Windows helper held about 78.8 MiB; Electron memory varied between samples. These values are not a RAM ceiling or a guarantee for other workloads. They are private committed memory, not Task Manager's working-set metric. Electron's renderer, GPU/network processes and the small media-key helper remain resident, so substantial baseline memory remains.
+
+An isolated live audit verifies helper pause/resume on island/settings visibility, cached-media labels, fresh-media recovery, focus countdowns and agent events. Unit tests verify policy selection and rejection of late frames from a stopped helper. Recheck with the background-memory-audit.cjs and background-memory-profile.cjs scripts under Electron.

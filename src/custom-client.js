@@ -25,8 +25,8 @@
   function onNative(data){
     if(!data)return;if(data.system){Object.assign(system,data.system);widgets();}
     if(data.media){
-      const incoming=data.media,changed=incoming.title!==media.title||incoming.artist!==media.artist;
-      const visualChanged=['title','artist','sourceApp','playing','color','available','error','duration'].some(key=>incoming[key]!==media[key]);
+      const incoming={...data.media,suspended:!!data.media.suspended},changed=incoming.title!==media.title||incoming.artist!==media.artist;
+      const visualChanged=['title','artist','sourceApp','playing','color','available','error','duration','suspended'].some(key=>incoming[key]!==media[key]);
       const seeked=Math.abs(AuraMusicTiming.position(media)-AuraMusicTiming.position(incoming))>.75;
       media=incoming.title?{...(changed?{position:0,duration:0}:media),...incoming}:{...incoming,playing:false,position:0,duration:0};
       if(changed)ensureLyrics();
@@ -38,11 +38,11 @@
     const player=AuraIcons.player(media),spotify=player.icon==='spotify';
     if($('#hubMusicIcon')){setIcon('#hubMusicIcon',media.sourceApp?player.icon:'spotify');$('#hubMusicIcon').classList.toggle('spotify',!media.sourceApp||spotify);}
     if($('#hubMusicName'))$('#hubMusicName').textContent=media.sourceApp?player.name:'Spotify';
-    const hubState=$('#hubMusicState');if(hubState){hubState.textContent=media.playing?'Playing':media.title?'Paused':'Ready';hubState.dataset.playing=String(!!media.playing);}
+    const hubState=$('#hubMusicState');if(hubState){hubState.textContent=media.suspended?'Open to refresh':media.playing?'Playing':media.title?'Paused':'Ready';hubState.dataset.playing=String(!!media.playing);}
     if($('#hubMusicTrack')){$('#hubMusicTrack').textContent=media.title||'Music';$('#hubMusicTrack').title=[media.title,media.artist].filter(Boolean).join(' · ');}
     if($('#musicSource')){setIcon('#musicSource',player.icon,'<span>'+ctx.esc(player.name)+'</span>');}
     if($('#musicAlbum')){setIcon('#musicAlbum',player.icon);$('#musicAlbum').classList.toggle('spotify',spotify);}
-    const play=document.querySelector('[data-media="play"]');if(play){const label=media.playing?'Pause':'Play';setIcon('[data-media="play"]',media.playing?'pause':'play');play.title=label;play.setAttribute('aria-label',label);}
+    const play=document.querySelector('[data-media="play"]');if(play){const label=media.playing?'Pause':'Play';setIcon('[data-media="play"]',media.playing?'pause':'play');play.disabled=!!media.suspended;play.title=media.suspended?'Refreshing media…':label;play.setAttribute('aria-label',media.suspended?'Refreshing media':label);}
     if($('#musicTitle'))$('#musicTitle').textContent=media.title||'Your next favourite.';
     if($('#musicArtist'))$('#musicArtist').textContent=media.artist||(media.available===false?'Windows media access is unavailable.':'Play a song in your music app.');
     const island=$('#island');island.dataset.music=String(!!media.playing);island.dataset.musicAmbient=String(!!p().musicAmbient);island.dataset.musicMotion=String(!!(p().dancing||p().musicAmbient)&&p().performance!=='light'&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches);island.style.setProperty('--music-color',/^#[0-9a-f]{6}$/i.test(media.color||'')?media.color:'#a88aff');
