@@ -1,6 +1,6 @@
 {
   "name": "aura-ai-island",
-  "version": "0.4.19",
+  "version": "0.4.20",
   "description": "Aura: a Windows desktop island for AI work and everyday utilities",
   "main": "src/main.cjs",
   "author": "Aura Project",

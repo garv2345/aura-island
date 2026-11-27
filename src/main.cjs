@@ -59,7 +59,7 @@ function configureNative(){
  const active=backgroundActive(),plan=backgroundPolicy.policy(data,[...nativeSubscriptions.values()],active);
  native.configure(plan.flags);
  if(plan.paused&&!nativeState.media?.suspended)onNative({media:{...(nativeState.media||{}),available:nativeState.media?.available!==false,playing:false,suspended:true}});
- const key=(data.backgroundMode||'live')+':'+active;
+ const key=backgroundPolicy.activityKey(data,active);
  if(key!==lastBackgroundPolicy){lastBackgroundPolicy=key;scheduleUsage();}
 }
 

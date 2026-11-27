@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.20
+
+- Keep Live mode account-usage polling independent of opening/closing windows. Memory Saver continues to pause idle polling and release the Windows helper.
+
 ## 0.4.19
 
 - General → Background RAM offers Live and Memory Saver modes. Live remains the default.
