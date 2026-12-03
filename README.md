@@ -6,6 +6,10 @@ Aura keeps useful information close at hand in a movable island with an expressi
 
 **[Download Aura for Windows](https://github.com/garv2345/aura-island-releases/releases/latest)** · [Changelog](CHANGELOG.md) · [Release guide](GITHUB.md)
 
+![Aura Island: music controls, focus timers, lyrics, and flexible placement](docs/media/aura-demo.gif)
+
+*A 20-second app-only demo using illustrative music and activity data.*
+
 ## What you can do
 
 | Feature | How it works |
@@ -102,6 +106,12 @@ An experimental **C# / WPF / .NET 10** comparison prototype is available in [nat
 - Spring animations stop when settled. Light performance mode and reduced-motion support limit visual effects; detailed measurements are in [PERFORMANCE.md](PERFORMANCE.md).
 
 Media support depends on the active Windows player. Synced lyrics are available only for supported tracks, and word highlighting is estimated from line timestamps. Agent attention states take priority over music and robot dancing.
+
+## Feedback and contributions
+
+Found a problem or have an idea? [Open an issue](https://github.com/garv2345/aura-island/issues) with what you expected, what happened, and your Aura and Windows versions. See [Contributing](CONTRIBUTING.md) for development guidance.
+
+If Aura is useful to you, a GitHub star helps other people discover the project.
 
 ## More information
 
