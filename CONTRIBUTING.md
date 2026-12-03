@@ -1,6 +1,6 @@
 # Contributing to Aura Island
 
-Bug reports, accessibility feedback, documentation improvements, and focused pull requests are welcome.
+Report bugs, suggest improvements, or submit a pull request.
 
 ## Report a problem
 
@@ -30,4 +30,4 @@ npm test
 
 Describe the problem and resulting behaviour in the pull request, plus how you checked it. For interface changes, include a screenshot or short demo with dummy content. Keep changes focused; discuss major redesigns in an issue first.
 
-See [README](README.md) for the project structure and capabilities, and [GITHUB.md](GITHUB.md) for release publishing. A documentation-only change does not require an installer build.
+See [README](README.md) for setup and features, and [GITHUB.md](GITHUB.md) for release publishing.

@@ -1,1 +1,0 @@
-const fs=require('fs');let f='scripts/feature-audit.cjs',s=fs.readFileSync(f,'utf8');s=s.replace("async function check(name,fn,mode='isolated integration'){const start", "async function check(name,fn,mode='isolated integration'){if(process.env.AURA_AUDIT_FILTER&&!new RegExp(process.env.AURA_AUDIT_FILTER).test(name))return;const start");fs.writeFileSync(f,s);

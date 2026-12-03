@@ -13,5 +13,3 @@ Limits: Google account/calendar integration is not configured. Browser chat moni
 Version 0.3.2 replaces placeholder glyphs with local SVG icons for the island toolbar, utility tiles, settings navigation and media controls. Toolbar controls have visible labels and tooltips. The green Spotify tile opens Windows media controls; the music view identifies Spotify when its Windows session reports that source. It does not claim a Spotify OAuth connection. Play and pause icons follow reported playback state. No icon font or external image service is loaded.
 
 ## 0.4.0 changes
-
-The website review is in SITE-PARITY.md. It supersedes earlier notes that permission replies, session lifecycle tracking and drag-to-window context are absent. Current hooks are agent-specific and include session start/end, tool/turn progress, subagents and supported error/interruption events. The island now has synchronous approval controls and a session selector. Full settings still open from the gear. Claude API configuration is separate from Codex and OpenAI-compatible keys. The character click always wiggles, even if already smiling.

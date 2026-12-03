@@ -1,1 +1,0 @@
-const fs=require('fs');for(const f of ['package.json','package-lock.json']){const p=JSON.parse(fs.readFileSync(f));p.version='0.3.3';if(p.packages?.[''])p.packages[''].version='0.3.3';fs.writeFileSync(f,JSON.stringify(p,null,2)+'\n');}fs.copyFileSync('test-output/feature-audit.json','test-output/feature-audit-source-27.json');

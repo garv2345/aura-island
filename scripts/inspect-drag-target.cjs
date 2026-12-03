@@ -1,1 +1,0 @@
-const fs=require('fs'),file='scripts/feature-audit.cjs';let s=fs.readFileSync(file,'utf8');s=s.replace(`assert(await js("chatDraft.includes('Aura screen context fixture')"));`,`assert(await js("chatDraft.includes('Aura screen context fixture')"),await js('chatDraft'));`);fs.writeFileSync(file,s);

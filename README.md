@@ -2,13 +2,13 @@
 
 A compact Windows desktop companion for music, AI activity, focus, and everyday tools.
 
-Aura keeps useful information close at hand in a movable island with an expressive robot, spring animations, and quick controls.
+Hover for playback controls, keep a focus timer beside your music, and move the island to suit your desktop.
 
 **[Download Aura for Windows](https://github.com/garv2345/aura-island-releases/releases/latest)** · [Changelog](CHANGELOG.md) · [Release guide](GITHUB.md)
 
 ![Aura Island: music controls, focus timers, lyrics, and flexible placement](docs/media/aura-demo.gif)
 
-*A 20-second app-only demo using illustrative music and activity data.*
+*Demo with sample music and activity.*
 
 ## What you can do
 
@@ -110,8 +110,6 @@ Media support depends on the active Windows player. Synced lyrics are available 
 ## Feedback and contributions
 
 Found a problem or have an idea? [Open an issue](https://github.com/garv2345/aura-island/issues) with what you expected, what happened, and your Aura and Windows versions. See [Contributing](CONTRIBUTING.md) for development guidance.
-
-If Aura is useful to you, a GitHub star helps other people discover the project.
 
 ## More information
 

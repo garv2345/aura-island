@@ -1,1 +1,0 @@
-const fs=require('fs');for(const f of ['package.json','package-lock.json']){const p=JSON.parse(fs.readFileSync(f));p.version='0.3.1';if(p.packages?.[''])p.packages[''].version='0.3.1';fs.writeFileSync(f,JSON.stringify(p,null,2)+'\n');}
